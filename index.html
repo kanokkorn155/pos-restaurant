@@ -520,6 +520,9 @@
               นำเข้าไฟล์สำรองข้อมูล (.JSON)
               <input type="file" accept=".json,application/json" onchange="importAllPosData(event)" class="hidden">
             </label>
+            <button type="button" onclick="requestPinAction('resetAllZero')" class="px-4 py-2.5 rounded-xl bg-red-600 active:bg-red-700 text-white text-xs font-bold shadow-2xs">
+              รีเซ็ตข้อมูลทั้งหมดเป็น 0
+            </button>
           </div>
         </div>
       </div>
@@ -1125,46 +1128,9 @@
       }
     }
 
-    const DEFAULT_MENUS = [
-      { id: 'M01', name: 'ข้าวผัดกะเพราหมูสับ', category: 'จานเดียว', price: 60, active: true, img: '' },
-      { id: 'M02', name: 'ข้าวผัดกุ้ง', category: 'จานเดียว', price: 80, active: true, img: '' },
-      { id: 'M03', name: 'ข้าวหมูกระเทียมพริกไทย', category: 'จานเดียว', price: 55, active: true, img: '' },
-      { id: 'M04', name: 'ผัดซีอิ๊วหมูเส้นใหญ่', category: 'จานเดียว', price: 55, active: true, img: '' },
-      { id: 'M05', name: 'ราดหน้าทะเลรวมมิตร', category: 'จานเดียว', price: 75, active: true, img: '' },
-      { id: 'M06', name: 'ข้าวไข่เจียวหมูสับ', category: 'จานเดียว', price: 45, active: true, img: '' },
-      { id: 'M07', name: 'ข้าวคะน้าหมูกรอบ', category: 'จานเดียว', price: 70, active: true, img: '' },
-      { id: 'M08', name: 'ผัดไทยกุ้งสด', category: 'จานเดียว', price: 75, active: true, img: '' },
-      { id: 'M09', name: 'ต้มยำกุ้งน้ำข้น', category: 'กับข้าว', price: 180, active: true, img: '' },
-      { id: 'M10', name: 'ปลากะพงทอดน้ำปลา', category: 'กับข้าว', price: 280, active: true, img: '' },
-      { id: 'M11', name: 'ส้มตำไทยปูปลาร้า', category: 'กับข้าว', price: 55, active: true, img: '' },
-      { id: 'M12', name: 'ไก่ทอดสมุนไพร', category: 'กับข้าว', price: 110, active: true, img: '' },
-      { id: 'M13', name: 'แกงเขียวหวานไก่', category: 'กับข้าว', price: 120, active: true, img: '' },
-      { id: 'M14', name: 'ยำวุ้นเส้นทะเล', category: 'กับข้าว', price: 130, active: true, img: '' },
-      { id: 'M15', name: 'ผัดผักบุ้งไฟแดง', category: 'กับข้าว', price: 70, active: true, img: '' },
-      { id: 'M16', name: 'หมูสามชั้นทอดน้ำปลา', category: 'กับข้าว', price: 135, active: true, img: '' },
-      { id: 'M17', name: 'ชาเย็น', category: 'เครื่องดื่ม', price: 40, active: true, img: '' },
-      { id: 'M18', name: 'ชามะนาวเย็น', category: 'เครื่องดื่ม', price: 40, active: true, img: '' },
-      { id: 'M19', name: 'น้ำเก๊กฮวยเย็น', category: 'เครื่องดื่ม', price: 30, active: true, img: '' },
-      { id: 'M20', name: 'น้ำอัดลม (กระป๋อง)', category: 'เครื่องดื่ม', price: 25, active: true, img: '' },
-      { id: 'M21', name: 'น้ำดื่ม (ขวด)', category: 'เครื่องดื่ม', price: 15, active: true, img: '' },
-      { id: 'M22', name: 'ทับทิมกรอบกะทิสด', category: 'ของหวาน', price: 45, active: true, img: '' },
-      { id: 'M23', name: 'บัวลอยไข่หวาน', category: 'ของหวาน', price: 45, active: true, img: '' },
-      { id: 'M24', name: 'ข้าวเหนียวมะม่วง', category: 'ของหวาน', price: 85, active: true, img: '' }
-    ];
+    const DEFAULT_MENUS = [];
 
-    const DEFAULT_TABLES = [
-      { id: 'T01', name: 'โต๊ะ 1', items: [] },
-      { id: 'T02', name: 'โต๊ะ 2', items: [{ menuId: 'M01', qty: 2 }, { menuId: 'M17', qty: 1 }, { menuId: 'M20', qty: 1 }] },
-      { id: 'T03', name: 'โต๊ะ 3', items: [] },
-      { id: 'T04', name: 'โต๊ะ 4', items: [{ menuId: 'M09', qty: 1 }, { menuId: 'M02', qty: 1 }] },
-      { id: 'T05', name: 'โต๊ะ 5', items: [] },
-      { id: 'T06', name: 'โต๊ะ 6', items: [] },
-      { id: 'T07', name: 'โต๊ะ 7', items: [] },
-      { id: 'T08', name: 'โต๊ะ 8', items: [] },
-      { id: 'T09', name: 'โต๊ะ 9', items: [] },
-      { id: 'T10', name: 'โต๊ะ 10', items: [] },
-      { id: 'T11', name: 'สั่งกลับบ้าน', items: [] }
-    ];
+    const DEFAULT_TABLES = [];
 
     const DEFAULT_SETTINGS = {
       printerName: 'Xprinter XP-N160II (พร้อมพิมพ์)',
@@ -1190,16 +1156,9 @@
       { id: 'EP11', name: 'ถุง/กล่องใส่อาหาร', category: 'อื่นๆ' }
     ];
 
-    const DEFAULT_EXPENSES = [
-      { id: 'E01', date: getTodayStr(), time: '08:15', title: 'เนื้อหมู', category: 'วัตถุดิบอาหาร', amount: 450 },
-      { id: 'E02', date: getTodayStr(), time: '08:30', title: 'ผักสด', category: 'วัตถุดิบอาหาร', amount: 180 },
-      { id: 'E03', date: getOffsetDateStr(-1), time: '08:10', title: 'กุ้งสด', category: 'วัตถุดิบอาหาร', amount: 620 },
-      { id: 'E04', date: getOffsetDateStr(-1), time: '09:00', title: 'น้ำแข็ง', category: 'เครื่องดื่ม/น้ำแข็ง', amount: 90 }
-    ];
+    const DEFAULT_EXPENSES = [];
 
-    const DEFAULT_SALES = [
-      { billNo: 'INV-001', date: getTodayStr(), time: '11:30', source: 'หน้าร้าน POS', items: [{ name: 'ข้าวผัดกะเพราหมูสับ', qty: 2, price: 60 }, { name: 'ชาเย็น', qty: 1, price: 40 }], total: 160, cash: 200, change: 40 }
-    ];
+    const DEFAULT_SALES = [];
 
     const DEFAULT_CATEGORIES = ['จานเดียว', 'กับข้าว', 'เครื่องดื่ม', 'ของหวาน'];
 
@@ -1303,6 +1262,36 @@
       } catch (err) {}
     }
 
+    function resetAllPosDataToZero() {
+      menus = [];
+      tables = [];
+      salesHistory = [];
+      expenseHistory = [];
+      posCart = [];
+      posCashStr = '';
+      currentTableId = null;
+      tableCashStr = '';
+      localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
+      localStorage.setItem('pos_categories_v10', JSON.stringify(categories));
+      localStorage.setItem('pos_tables_v10', JSON.stringify(tables));
+      localStorage.setItem('pos_settings_v10', JSON.stringify(settings));
+      localStorage.setItem('pos_exp_presets_v10', JSON.stringify(expensePresets));
+      localStorage.setItem('pos_expenses_v10', JSON.stringify(expenseHistory));
+      localStorage.setItem('pos_sales_v10', JSON.stringify(salesHistory));
+      refreshCategorySelects();
+      applyHeaderBranding();
+      updateHeaderMenuCount();
+      updateActiveTablesBadge();
+      updateStorageUsageDisplay();
+      renderPosCategories();
+      renderPosMenuGrid();
+      renderPosCart();
+      renderTablesGrid();
+      renderExpenseHistory();
+      renderSummaryPage();
+      pushCloudState();
+    }
+
     async function pullCloudStateIfAvailable() {
       if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('/exec') === -1) return;
       try {
@@ -1313,7 +1302,7 @@
         let hasRemoteData = false;
 
         if (d.Menu && typeof d.Menu === 'object' && !Array.isArray(d.Menu)) {
-          if (Array.isArray(d.Menu.menus) && d.Menu.menus.length) {
+          if (Array.isArray(d.Menu.menus)) {
             menus = d.Menu.menus;
             hasRemoteData = true;
           }
@@ -1325,20 +1314,20 @@
             settings = Object.assign({}, DEFAULT_SETTINGS, d.Menu.settings);
             hasRemoteData = true;
           }
-        } else if (Array.isArray(d.Menu) && d.Menu.length) {
+        } else if (Array.isArray(d.Menu)) {
           menus = d.Menu;
           hasRemoteData = true;
         }
 
-        if (Array.isArray(d.Tables) && d.Tables.length) {
+        if (Array.isArray(d.Tables)) {
           tables = d.Tables;
           hasRemoteData = true;
         }
-        if (Array.isArray(d.Sales) && d.Sales.length) {
+        if (Array.isArray(d.Sales)) {
           salesHistory = d.Sales.map(b => ({ ...b, date: b.date || getTodayStr() }));
           hasRemoteData = true;
         }
-        if (Array.isArray(d.Expenses) && d.Expenses.length) {
+        if (Array.isArray(d.Expenses)) {
           expenseHistory = d.Expenses;
           hasRemoteData = true;
         }
@@ -2332,6 +2321,11 @@
             `ต้องการลบรายการค่าใช้จ่าย "${p.name}" ใช่หรือไม่`
           );
         }
+      } else if (action.type === 'resetAllZero') {
+        openDeleteConfirmModal(
+          { type: 'resetAllZero', id: 'ALL', name: 'ข้อมูลทั้งหมด (เมนู, โต๊ะ, ยอดขาย, ค่าใช้จ่าย)' },
+          'ต้องการล้างข้อมูลทั้งหมด (เมนู, โต๊ะ, ยอดขาย, ค่าใช้จ่าย) ให้เป็น 0 ใช่หรือไม่'
+        );
       } else if (action.type === 'deleteExpenseRecord') {
         const e = expenseHistory.find(x => x.id === action.payload);
         if (e) {
@@ -2354,6 +2348,12 @@
         name: pendingDeleteTarget.name
       };
       closeDeleteConfirmModal();
+
+      if (target.type === 'resetAllZero') {
+        resetAllPosDataToZero();
+        showToast('รีเซ็ตข้อมูลทั้งหมดเป็น 0 เรียบร้อยแล้ว');
+        return;
+      }
 
       if (target.type === 'menu') {
         menus = menus.filter(m => m.id !== target.id);
