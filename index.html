@@ -1115,6 +1115,26 @@
 
   <script>
     const PIN_CODE = '6346';
+    const APP_BUILD_VERSION = '20261209_03';
+
+    (function enforceLatestBuildVersion() {
+      try {
+        const storedBuild = localStorage.getItem('pos_build_version_v10');
+        const reloadedFlag = sessionStorage.getItem('pos_build_reloaded_' + APP_BUILD_VERSION);
+        if (storedBuild !== APP_BUILD_VERSION && !reloadedFlag) {
+          sessionStorage.setItem('pos_build_reloaded_' + APP_BUILD_VERSION, '1');
+          localStorage.setItem('pos_build_version_v10', APP_BUILD_VERSION);
+          if ('caches' in window && typeof caches.keys === 'function') {
+            caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).catch(() => {});
+          }
+          const url = new URL(window.location.href);
+          url.searchParams.set('_b', APP_BUILD_VERSION);
+          window.location.replace(url.toString());
+        } else {
+          localStorage.setItem('pos_build_version_v10', APP_BUILD_VERSION);
+        }
+      } catch (e) {}
+    })();
     const FIREBASE_DB_URL = "https://aimjang-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     function escapeHTML(str) {
@@ -3692,18 +3712,13 @@
       }
 
       if (!d || typeof d !== 'object') return false;
-      if (d.senderId && d.senderId === _deviceClientId && (Date.now() - _lastLocalWriteTs) < 1200) {
-        return false;
-      }
-      if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 1200) {
-        return false;
-      }
 
       const remoteResetAt = Number(d.resetAt || 0);
       const isNewRemoteReset = remoteResetAt > 0 && remoteResetAt > _lastAppliedResetTs;
       if (isNewRemoteReset) {
         _lastAppliedResetTs = remoteResetAt;
         _lastResetTs = remoteResetAt;
+        _hasPendingCloudSync = false;
         menus = [];
         tables = [];
         salesHistory = [];
@@ -3721,6 +3736,13 @@
           localStorage.setItem('pos_expenses_v10', JSON.stringify(expenseHistory));
         } catch (e) {}
         return true;
+      }
+
+      if (d.senderId && d.senderId === _deviceClientId && (Date.now() - _lastLocalWriteTs) < 1200) {
+        return false;
+      }
+      if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 1200) {
+        return false;
       }
 
       const savedResetTs = parseInt(localStorage.getItem('pos_last_reset_ts_v10') || '0', 10);
