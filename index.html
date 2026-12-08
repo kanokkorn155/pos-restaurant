@@ -108,13 +108,13 @@
 
   <header class="sticky top-0 z-30 bg-white border-b border-slate-200 -mx-3 px-3 py-2 mb-3 shadow-2xs" style="padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right));">
     <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div id="header-logo-box" class="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold text-sm overflow-hidden shrink-0 shadow-2xs">
+      <div onclick="refreshToHomeAndReload()" title="กลับหน้าแรกและรีเฟรชข้อมูล" class="flex items-center gap-2.5 cursor-pointer group active:opacity-80 transition">
+        <div id="header-logo-box" class="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold text-sm overflow-hidden shrink-0 shadow-2xs group-hover:ring-2 group-hover:ring-orange-300">
           อิ
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <h1 id="header-shop-name" class="font-bold text-slate-900 text-sm sm:text-base leading-none">อิ่มจัง POS</h1>
+            <h1 id="header-shop-name" class="font-bold text-slate-900 group-hover:text-orange-600 text-sm sm:text-base leading-none transition">อิ่มจัง POS</h1>
             <span id="printer-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span id="printer-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span id="printer-status-text">Xprinter XP-N160II (พร้อมพิมพ์)</span>
@@ -124,6 +124,13 @@
         </div>
       </div>
 
+      <div class="flex items-center gap-1.5 max-w-full">
+      <button type="button" onclick="refreshToHomeAndReload()" title="รีเฟรชข้อมูลล่าสุดและกลับหน้าแรก" class="px-2.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 hover:bg-orange-100 active:bg-orange-200 text-xs font-bold whitespace-nowrap flex items-center gap-1 shrink-0 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+        </svg>
+        <span>รีเฟรช</span>
+      </button>
       <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl overflow-x-auto no-scrollbar max-w-full border border-slate-200/60">
         <button type="button" onclick="switchMainTab('pos')" id="tab-btn-pos" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-white text-orange-600 shadow-2xs whitespace-nowrap">
           1. ขายหน้าร้าน (POS)
@@ -142,6 +149,7 @@
           5. สรุปยอดขาย &amp; กำไร
         </button>
       </nav>
+      </div>
     </div>
   </header>
 
@@ -360,7 +368,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <select id="manage-menu-cat-filter" onchange="renderManageMenus()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50"></select>
               <input type="text" id="manage-menu-search" oninput="renderManageMenus()" placeholder="ค้นหาเมนู..." class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs w-36 sm:w-44">
-              <button type="button" onclick="requestPinAction('addMenu')" class="px-4 py-2 rounded-xl bg-orange-500 active:bg-orange-600 text-white text-xs font-bold shadow-2xs">
+              <button type="button" onclick="openMenuFormModal(null)" class="px-4 py-2 rounded-xl bg-orange-500 active:bg-orange-600 text-white text-xs font-bold shadow-2xs">
                 + เพิ่มเมนูใหม่
               </button>
             </div>
@@ -401,7 +409,7 @@
       <div id="manage-sub-tables" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
           <h2 class="text-base font-bold text-slate-900">จัดการโต๊ะในร้าน</h2>
-          <button type="button" onclick="requestPinAction('addTable')" class="px-4 py-2 rounded-xl bg-blue-600 active:bg-blue-700 text-white text-xs font-bold shadow-2xs">
+          <button type="button" onclick="openTableFormModal(null)" class="px-4 py-2 rounded-xl bg-blue-600 active:bg-blue-700 text-white text-xs font-bold shadow-2xs">
             + เพิ่มโต๊ะใหม่
           </button>
         </div>
@@ -499,7 +507,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
             <h2 class="text-base font-bold text-slate-900">รายการค่าใช้จ่ายด่วน</h2>
-            <button type="button" onclick="requestPinAction('addExpensePreset')" class="px-4 py-2 rounded-xl bg-orange-500 active:bg-orange-600 text-white text-xs font-bold shadow-2xs">
+            <button type="button" onclick="openExpensePresetModal(null)" class="px-4 py-2 rounded-xl bg-orange-500 active:bg-orange-600 text-white text-xs font-bold shadow-2xs">
               + เพิ่มรายการค่าใช้จ่าย
             </button>
           </div>
@@ -976,7 +984,7 @@
         </div>
         <div class="grid grid-cols-2 gap-2 pt-1.5">
           <button type="button" onclick="closeMenuFormModal()" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">ยกเลิก</button>
-          <button type="button" onclick="saveMenuForm()" class="py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs">บันทึกเมนู</button>
+          <button type="button" onclick="requestPinAction('confirmSaveMenu')" class="py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs">บันทึกเมนู</button>
         </div>
       </div>
     </div>
@@ -1000,7 +1008,7 @@
       <input type="text" id="table-name-input" placeholder="เช่น โต๊ะ 11, VIP 1" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm mb-4">
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeTableFormModal()" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">ยกเลิก</button>
-        <button type="button" onclick="saveTableForm()" class="py-2.5 rounded-2xl bg-blue-600 text-white font-bold text-xs">บันทึกโต๊ะ</button>
+        <button type="button" onclick="requestPinAction('confirmSaveTable')" class="py-2.5 rounded-2xl bg-blue-600 text-white font-bold text-xs">บันทึกโต๊ะ</button>
       </div>
     </div>
   </div>
@@ -1095,7 +1103,7 @@
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeExpensePresetModal()" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">ยกเลิก</button>
-        <button type="button" onclick="saveExpensePreset()" class="py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs">บันทึก</button>
+        <button type="button" onclick="requestPinAction('confirmSaveExpensePreset')" class="py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs">บันทึก</button>
       </div>
     </div>
   </div>
@@ -1308,68 +1316,25 @@
     }
 
     async function pullCloudStateIfAvailable() {
-      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('/exec') === -1) return;
-      try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: 'GET' });
-        const json = await res.json();
-        if (!json || !json.ok || !json.data) return;
-        const d = json.data;
-        let hasRemoteData = false;
-
-        if (d.Menu && typeof d.Menu === 'object' && !Array.isArray(d.Menu)) {
-          if (Array.isArray(d.Menu.menus)) {
-            menus = d.Menu.menus;
-            hasRemoteData = true;
-          }
-          if (Array.isArray(d.Menu.categories) && d.Menu.categories.length) {
-            categories = d.Menu.categories;
-            hasRemoteData = true;
-          }
-          if (d.Menu.settings && typeof d.Menu.settings === 'object') {
-            settings = Object.assign({}, DEFAULT_SETTINGS, d.Menu.settings);
-            hasRemoteData = true;
-          }
-        } else if (Array.isArray(d.Menu)) {
-          menus = d.Menu;
-          hasRemoteData = true;
-        }
-
-        if (Array.isArray(d.Tables)) {
-          tables = d.Tables;
-          hasRemoteData = true;
-        }
-        if (Array.isArray(d.Sales)) {
-          salesHistory = d.Sales.map(b => ({ ...b, date: b.date || getTodayStr() }));
-          hasRemoteData = true;
-        }
-        if (Array.isArray(d.Expenses)) {
-          expenseHistory = d.Expenses;
-          hasRemoteData = true;
-        }
-        if (Array.isArray(d.QuickExpenses) && d.QuickExpenses.length) {
-          expensePresets = d.QuickExpenses;
-          hasRemoteData = true;
-        }
-
-        if (hasRemoteData) {
-          localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
-          localStorage.setItem('pos_categories_v10', JSON.stringify(categories));
-          localStorage.setItem('pos_tables_v10', JSON.stringify(tables));
-          localStorage.setItem('pos_settings_v10', JSON.stringify(settings));
-          localStorage.setItem('pos_exp_presets_v10', JSON.stringify(expensePresets));
-          localStorage.setItem('pos_expenses_v10', JSON.stringify(expenseHistory));
-          localStorage.setItem('pos_sales_v10', JSON.stringify(salesHistory));
-          refreshCategorySelects();
-          applyHeaderBranding();
-          updateHeaderMenuCount();
-          updateActiveTablesBadge();
-          updateStorageUsageDisplay();
-          renderPosCategories();
-          renderPosMenuGrid();
-        } else {
-          await pushCloudState();
-        }
-      } catch (err) {}
+      await pullCloudStateWithTimeout(4000);
+      refreshCategorySelects();
+      applyHeaderBranding();
+      updateHeaderMenuCount();
+      updateActiveTablesBadge();
+      updateStorageUsageDisplay();
+      renderPosCategories();
+      renderPosMenuGrid();
+      renderPosCart();
+      renderTableCategories();
+      renderTableMenuGrid();
+      renderTableCart();
+      renderManageMenus();
+      renderManageCategories();
+      renderManageTables();
+      loadPrinterSettingsForm();
+      renderManageExpensePresets();
+      renderExpenseHistory();
+      renderSummaryPage();
     }
 
     function saveAllState() {
@@ -1475,7 +1440,17 @@
       window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
     }
 
+    function refreshToHomeAndReload() {
+      try {
+        localStorage.setItem('pos_active_tab_v10', 'pos');
+      } catch (err) {}
+      window.location.reload();
+    }
+
     function switchMainTab(tabName) {
+      try {
+        localStorage.setItem('pos_active_tab_v10', tabName);
+      } catch (err) {}
       ['pos', 'tables', 'manage', 'expense', 'summary'].forEach(t => {
         document.getElementById('page-' + t).classList.add('hidden');
         const btn = document.getElementById('tab-btn-' + t);
@@ -1491,8 +1466,10 @@
         renderPosCategories();
         renderPosMenuGrid();
         renderPosCart();
+        if (!menus.length) pullCloudStateIfAvailable();
       } else if (tabName === 'tables') {
         renderTablesGrid();
+        pullCloudStateIfAvailable();
       } else if (tabName === 'manage') {
         refreshCategorySelects();
         renderManageMenus();
@@ -2250,7 +2227,13 @@
 
     function executePinAuthorizedAction(action) {
       if (!action) return;
-      if (action.type === 'addMenu') {
+      if (action.type === 'confirmSaveMenu') {
+        saveMenuForm();
+      } else if (action.type === 'confirmSaveTable') {
+        saveTableForm();
+      } else if (action.type === 'confirmSaveExpensePreset') {
+        saveExpensePreset();
+      } else if (action.type === 'addMenu') {
         openMenuFormModal(null);
       } else if (action.type === 'editMenu') {
         openMenuFormModal(action.payload);
@@ -2482,7 +2465,7 @@
     function handleMenuImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      compressImageFile(file, 300, (dataUrl) => {
+      compressImageFile(file, 160, (dataUrl) => {
         formMenuImgData = dataUrl;
         updateFormMenuImgPreview();
       });
@@ -2571,7 +2554,7 @@
             </td>
             <td class="py-2.5 px-3 text-center">
               <div class="inline-flex items-center gap-1.5">
-                <button type="button" onclick="requestPinAction('editMenu', '${m.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold active:bg-amber-100">แก้ไข</button>
+                <button type="button" onclick="openMenuFormModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold active:bg-amber-100">แก้ไข</button>
                 <button type="button" onclick="requestPinAction('deleteMenu', '${m.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs font-bold active:bg-red-100">ลบ</button>
               </div>
             </td>
@@ -2619,7 +2602,7 @@
               <div class="text-[11px] ${hasOrder ? 'text-orange-600 font-semibold' : 'text-slate-400'}">${hasOrder ? 'มีออเดอร์ค้าง' : 'โต๊ะว่าง'}</div>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="requestPinAction('editTable', '${t.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">แก้ไข</button>
+              <button type="button" onclick="openTableFormModal('${t.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">แก้ไข</button>
               <button type="button" onclick="requestPinAction('deleteTable', '${t.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">ลบ</button>
             </div>
           </div>
@@ -2689,7 +2672,7 @@
       if (!Array.isArray(settings.footerImages)) settings.footerImages = [];
       let processed = 0;
       files.forEach(file => {
-        compressImageFile(file, 360, (dataUrl) => {
+        compressImageFile(file, 200, (dataUrl) => {
           settings.footerImages.push(dataUrl);
           processed += 1;
           if (processed === files.length) {
@@ -2744,7 +2727,7 @@
     function handleLogoFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      compressImageFile(file, 180, (dataUrl) => {
+      compressImageFile(file, 120, (dataUrl) => {
         settings.logoImg = dataUrl;
         updateSettingLogoPreview();
         updateReceiptPreview();
@@ -2858,7 +2841,7 @@
           </td>
           <td class="py-2.5 px-3 text-center">
             <div class="inline-flex items-center gap-1.5">
-              <button type="button" onclick="requestPinAction('editExpensePreset', '${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">แก้ไข</button>
+              <button type="button" onclick="openExpensePresetModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">แก้ไข</button>
               <button type="button" onclick="requestPinAction('deleteExpensePreset', '${p.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs font-bold">ลบ</button>
             </div>
           </td>
@@ -3507,6 +3490,72 @@
       document.getElementById('modal-checkout').classList.remove('hidden');
     }
 
+    async function pullCloudStateWithTimeout(timeoutMs = 3500) {
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('/exec') === -1) return;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const res = await fetch(GAS_WEB_APP_URL, { method: 'GET', signal: controller.signal });
+        clearTimeout(timer);
+        const json = await res.json();
+        if (!json || !json.ok || !json.data) return;
+        const d = json.data;
+        let hasRemoteData = false;
+
+        if (d.Menu && typeof d.Menu === 'object' && !Array.isArray(d.Menu)) {
+          if (Array.isArray(d.Menu.menus) && (d.Menu.menus.length > 0 || !menus.length)) {
+            menus = d.Menu.menus;
+            hasRemoteData = true;
+          }
+          if (Array.isArray(d.Menu.categories) && d.Menu.categories.length) {
+            categories = d.Menu.categories;
+            hasRemoteData = true;
+          }
+          if (d.Menu.settings && typeof d.Menu.settings === 'object') {
+            const localFooter = Array.isArray(settings.footerImages) ? settings.footerImages : [];
+            const remoteFooter = Array.isArray(d.Menu.settings.footerImages) ? d.Menu.settings.footerImages : [];
+            settings = Object.assign({}, DEFAULT_SETTINGS, d.Menu.settings);
+            if (!remoteFooter.length && localFooter.length) {
+              settings.footerImages = localFooter;
+            }
+            hasRemoteData = true;
+          }
+        } else if (Array.isArray(d.Menu) && (d.Menu.length > 0 || !menus.length)) {
+          menus = d.Menu;
+          hasRemoteData = true;
+        }
+
+        if (Array.isArray(d.Tables)) {
+          tables = d.Tables;
+          hasRemoteData = true;
+        }
+        if (Array.isArray(d.Sales)) {
+          salesHistory = d.Sales.map(b => ({ ...b, date: b.date || getTodayStr() }));
+          hasRemoteData = true;
+        }
+        if (Array.isArray(d.Expenses)) {
+          expenseHistory = d.Expenses;
+          hasRemoteData = true;
+        }
+        if (Array.isArray(d.QuickExpenses) && d.QuickExpenses.length) {
+          expensePresets = d.QuickExpenses;
+          hasRemoteData = true;
+        }
+
+        if (hasRemoteData) {
+          localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
+          localStorage.setItem('pos_categories_v10', JSON.stringify(categories));
+          localStorage.setItem('pos_tables_v10', JSON.stringify(tables));
+          localStorage.setItem('pos_settings_v10', JSON.stringify(settings));
+          localStorage.setItem('pos_exp_presets_v10', JSON.stringify(expensePresets));
+          localStorage.setItem('pos_expenses_v10', JSON.stringify(expenseHistory));
+          localStorage.setItem('pos_sales_v10', JSON.stringify(salesHistory));
+        } else {
+          await pushCloudState();
+        }
+      } catch (err) {}
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       const today = getTodayStr();
       activeExpenseStartDate = today;
@@ -3519,13 +3568,21 @@
       document.getElementById('sum-filter-start').value = today;
       document.getElementById('sum-filter-end').value = today;
 
+      await pullCloudStateWithTimeout(3500);
+
       refreshCategorySelects();
       applyHeaderBranding();
       updateHeaderMenuCount();
       updateActiveTablesBadge();
       updateStorageUsageDisplay();
-      switchMainTab('pos');
-      await pullCloudStateIfAvailable();
+      const savedTab = safeLoadStorage('pos_active_tab_v10', 'pos');
+      switchMainTab(['pos', 'tables', 'manage', 'expense', 'summary'].includes(savedTab) ? savedTab : 'pos');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        pullCloudStateIfAvailable();
+      }
     });
   </script>
 </body>
