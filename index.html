@@ -119,13 +119,17 @@
               <span id="printer-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span id="printer-status-text">Xprinter XP-N160II (พร้อมพิมพ์)</span>
             </span>
+            <span id="cloud-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+              <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-sky-500"></span>
+              <span id="cloud-sync-text">ซิงค์ชีตพร้อม</span>
+            </span>
           </div>
           <p id="header-menu-count" class="text-[11px] text-emerald-600 font-medium mt-0.5">• พร้อมขาย (24 เมนู)</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 max-w-full">
-      <button type="button" onclick="refreshToHomeAndReload()" title="รีเฟรชข้อมูลล่าสุดและกลับหน้าแรก" class="px-2.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 hover:bg-orange-100 active:bg-orange-200 text-xs font-bold whitespace-nowrap flex items-center gap-1 shrink-0 transition">
+      <button type="button" onclick="reloadCurrentPageOnly()" title="รีเฟรชข้อมูลล่าสุดในหน้าปัจจุบัน" class="px-2.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 hover:bg-orange-100 active:bg-orange-200 text-xs font-bold whitespace-nowrap flex items-center gap-1 shrink-0 transition">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
           <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
         </svg>
@@ -1265,24 +1269,79 @@
     let activeSummaryEndDate = getTodayStr();
     let currentSummarySubView = 'range';
 
-    async function pushCloudState() {
+    let _lastLocalWriteTs = 0;
+    let _cloudPushTimer = null;
+    let _cloudRetryTimer = null;
+    let _hasPendingCloudSync = false;
+
+    function updateCloudSyncBadge(state) {
+      const badge = document.getElementById('cloud-sync-badge');
+      const dot = document.getElementById('cloud-sync-dot');
+      const text = document.getElementById('cloud-sync-text');
+      if (!badge || !dot || !text) return;
+
+      if (state === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        text.textContent = 'กำลังส่งไปชีต...';
+      } else if (state === 'retry') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        text.textContent = 'รอส่งซ้ำ...';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        text.textContent = 'ซิงค์ชีตแล้ว';
+      }
+    }
+
+    async function flushCloudStateNow() {
       if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('/exec') === -1) return;
+      _hasPendingCloudSync = true;
+      updateCloudSyncBadge('syncing');
+      const payload = JSON.stringify({
+        data: {
+          Menu: { menus, categories, settings },
+          Tables: tables,
+          Sales: salesHistory,
+          Expenses: expenseHistory,
+          QuickExpenses: expensePresets
+        }
+      });
       try {
         await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            data: {
-              Menu: { menus, categories, settings },
-              Tables: tables,
-              Sales: salesHistory,
-              Expenses: expenseHistory,
-              QuickExpenses: expensePresets
-            }
-          })
+          body: payload
         });
-      } catch (err) {}
+        _hasPendingCloudSync = false;
+        updateCloudSyncBadge('synced');
+      } catch (err) {
+        try {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(GAS_WEB_APP_URL, payload);
+          }
+        } catch (e2) {}
+        updateCloudSyncBadge('retry');
+        clearTimeout(_cloudRetryTimer);
+        _cloudRetryTimer = setTimeout(() => {
+          if (_hasPendingCloudSync) {
+            flushCloudStateNow();
+          }
+        }, 4000);
+      }
+    }
+
+    function pushCloudState() {
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('/exec') === -1) return;
+      _lastLocalWriteTs = Date.now();
+      _hasPendingCloudSync = true;
+      updateCloudSyncBadge('syncing');
+      clearTimeout(_cloudPushTimer);
+      _cloudPushTimer = setTimeout(() => {
+        flushCloudStateNow();
+      }, 900);
     }
 
     function resetAllPosDataToZero() {
@@ -1441,15 +1500,25 @@
     }
 
     function refreshToHomeAndReload() {
+      window.location.reload();
+    }
+
+    function reloadCurrentPageOnly() {
       try {
-        localStorage.setItem('pos_active_tab_v10', 'pos');
+        const activeTab = ['pos', 'tables', 'manage', 'expense', 'summary'].find(t => {
+          const el = document.getElementById('page-' + t);
+          return el && !el.classList.contains('hidden');
+        }) || safeLoadStorage('pos_active_tab_v10', 'pos');
+        localStorage.setItem('pos_active_tab_v10', activeTab);
       } catch (err) {}
       window.location.reload();
     }
 
     function switchMainTab(tabName) {
       try {
-        localStorage.setItem('pos_active_tab_v10', tabName);
+        if (['pos', 'tables', 'manage', 'expense', 'summary'].includes(tabName)) {
+          localStorage.setItem('pos_active_tab_v10', tabName);
+        }
       } catch (err) {}
       ['pos', 'tables', 'manage', 'expense', 'summary'].forEach(t => {
         document.getElementById('page-' + t).classList.add('hidden');
@@ -2506,7 +2575,7 @@
       return 'M' + String(maxNum + 1).padStart(2, '0');
     }
 
-    function saveMenuForm() {
+    async function saveMenuForm() {
       const name = document.getElementById('form-menu-name').value.trim();
       const category = document.getElementById('form-menu-category').value;
       const price = parseInt(document.getElementById('form-menu-price').value || '0', 10);
@@ -2516,25 +2585,64 @@
         return;
       }
 
+      const nextMenus = menus.map(m => ({ ...m }));
       if (editingMenuId) {
-        const m = menus.find(x => x.id === editingMenuId);
+        const m = nextMenus.find(x => x.id === editingMenuId);
         if (m) {
           m.name = name;
           m.category = category;
           m.price = price;
           m.img = formMenuImgData;
         }
-        showToast('บันทึกการแก้ไขเมนูเรียบร้อยแล้ว');
       } else {
-        const newId = generateNextMenuId();
-        menus.push({ id: newId, name, category, price, active: true, img: formMenuImgData });
-        showToast('เพิ่มเมนูใหม่เรียบร้อยแล้ว');
+        const maxNum = nextMenus.reduce((max, m) => {
+          const num = parseInt(String(m.id || '').replace(/\D/g, ''), 10);
+          return !isNaN(num) && num > max ? num : max;
+        }, 0);
+        const newId = 'M' + String(maxNum + 1).padStart(2, '0');
+        nextMenus.push({ id: newId, name, category, price, active: true, img: formMenuImgData });
       }
 
-      saveAllState();
-      renderManageMenus();
-      updateHeaderMenuCount();
       closeMenuFormModal();
+      updateCloudSyncBadge('syncing');
+      showToast('กำลังส่งข้อมูลเมนูไปสร้าง/อัปเดตในชีต...');
+
+      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.indexOf('/exec') !== -1) {
+        const payload = JSON.stringify({
+          data: {
+            Menu: { menus: nextMenus, categories, settings },
+            Tables: tables,
+            Sales: salesHistory,
+            Expenses: expenseHistory,
+            QuickExpenses: expensePresets
+          }
+        });
+        try {
+          await fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payload
+          });
+          await new Promise(resolve => setTimeout(resolve, 1200));
+          await pullCloudStateWithTimeout(4000);
+          refreshCategorySelects();
+          applyHeaderBranding();
+          updateHeaderMenuCount();
+          renderManageMenus();
+          renderPosCategories();
+          renderPosMenuGrid();
+          updateCloudSyncBadge('synced');
+          showToast('บันทึกข้อมูลลงชีตเรียบร้อยแล้ว');
+        } catch (err) {
+          updateCloudSyncBadge('retry');
+          showToast('ส่งข้อมูลไปชีตไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ');
+        }
+      } else {
+        menus = nextMenus;
+        renderManageMenus();
+        updateHeaderMenuCount();
+      }
     }
 
     function renderManageMenus() {
@@ -3514,7 +3622,7 @@
         let hasRemoteData = false;
 
         if (d.Menu && typeof d.Menu === 'object' && !Array.isArray(d.Menu)) {
-          if (Array.isArray(d.Menu.menus) && (d.Menu.menus.length > 0 || !menus.length)) {
+          if (Array.isArray(d.Menu.menus)) {
             menus = d.Menu.menus;
             hasRemoteData = true;
           }
@@ -3540,8 +3648,10 @@
           tables = d.Tables;
           hasRemoteData = true;
         }
-        if (Array.isArray(d.Sales)) {
-          salesHistory = d.Sales.map(b => ({ ...b, date: b.date || getTodayStr() }));
+        if (Array.isArray(d.Sales) && (d.Sales.length > 0 || !salesHistory.length)) {
+          const remoteBills = d.Sales.map(b => ({ ...b, date: b.date || getTodayStr() }));
+          const localOnlyBills = salesHistory.filter(lb => !remoteBills.some(rb => rb.billNo === lb.billNo));
+          salesHistory = [...localOnlyBills, ...remoteBills];
           hasRemoteData = true;
         }
         if (Array.isArray(d.Expenses)) {
@@ -3591,8 +3701,18 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
+      if (document.hidden) {
+        if (_hasPendingCloudSync) {
+          flushCloudStateNow();
+        }
+      } else {
         pullCloudStateIfAvailable();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (_hasPendingCloudSync) {
+        flushCloudStateNow();
       }
     });
   </script>
