@@ -1503,23 +1503,37 @@
       window.location.reload();
     }
 
-    function reloadCurrentPageOnly() {
+    function getCurrentActiveTabName() {
+      const visibleTab = ['pos', 'tables', 'manage', 'expense', 'summary'].find(t => {
+        const el = document.getElementById('page-' + t);
+        return el && !el.classList.contains('hidden');
+      });
+      if (visibleTab) return visibleTab;
       try {
-        const activeTab = ['pos', 'tables', 'manage', 'expense', 'summary'].find(t => {
-          const el = document.getElementById('page-' + t);
-          return el && !el.classList.contains('hidden');
-        }) || safeLoadStorage('pos_active_tab_v10', 'pos');
-        localStorage.setItem('pos_active_tab_v10', activeTab);
-      } catch (err) {}
+        const fromSession = sessionStorage.getItem('pos_active_tab_v10');
+        if (['pos', 'tables', 'manage', 'expense', 'summary'].includes(fromSession)) return fromSession;
+      } catch (e) {}
+      const fromLocal = safeLoadStorage('pos_active_tab_v10', 'pos');
+      return ['pos', 'tables', 'manage', 'expense', 'summary'].includes(fromLocal) ? fromLocal : 'pos';
+    }
+
+    function persistActiveTab(tabName) {
+      if (!['pos', 'tables', 'manage', 'expense', 'summary'].includes(tabName)) return;
+      try { localStorage.setItem('pos_active_tab_v10', tabName); } catch (e) {}
+      try { sessionStorage.setItem('pos_active_tab_v10', tabName); } catch (e) {}
+      try {
+        const baseHash = (window.location.hash || '').replace(/#?pos_tab=\w+/g, '');
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${baseHash}#pos_tab=${tabName}`);
+      } catch (e) {}
+    }
+
+    function reloadCurrentPageOnly() {
+      persistActiveTab(getCurrentActiveTabName());
       window.location.reload();
     }
 
     function switchMainTab(tabName) {
-      try {
-        if (['pos', 'tables', 'manage', 'expense', 'summary'].includes(tabName)) {
-          localStorage.setItem('pos_active_tab_v10', tabName);
-        }
-      } catch (err) {}
+      persistActiveTab(tabName);
       ['pos', 'tables', 'manage', 'expense', 'summary'].forEach(t => {
         document.getElementById('page-' + t).classList.add('hidden');
         const btn = document.getElementById('tab-btn-' + t);
@@ -2585,9 +2599,8 @@
         return;
       }
 
-      const nextMenus = menus.map(m => ({ ...m }));
       if (editingMenuId) {
-        const m = nextMenus.find(x => x.id === editingMenuId);
+        const m = menus.find(x => x.id === editingMenuId);
         if (m) {
           m.name = name;
           m.category = category;
@@ -2595,54 +2608,27 @@
           m.img = formMenuImgData;
         }
       } else {
-        const maxNum = nextMenus.reduce((max, m) => {
-          const num = parseInt(String(m.id || '').replace(/\D/g, ''), 10);
-          return !isNaN(num) && num > max ? num : max;
-        }, 0);
-        const newId = 'M' + String(maxNum + 1).padStart(2, '0');
-        nextMenus.push({ id: newId, name, category, price, active: true, img: formMenuImgData });
+        const newId = generateNextMenuId();
+        menus.push({ id: newId, name, category, price, active: true, img: formMenuImgData });
       }
 
       closeMenuFormModal();
-      updateCloudSyncBadge('syncing');
-      showToast('กำลังส่งข้อมูลเมนูไปสร้าง/อัปเดตในชีต...');
+      refreshCategorySelects();
+      applyHeaderBranding();
+      updateHeaderMenuCount();
+      renderManageMenus();
+      renderPosCategories();
+      renderPosMenuGrid();
 
-      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.indexOf('/exec') !== -1) {
-        const payload = JSON.stringify({
-          data: {
-            Menu: { menus: nextMenus, categories, settings },
-            Tables: tables,
-            Sales: salesHistory,
-            Expenses: expenseHistory,
-            QuickExpenses: expensePresets
-          }
-        });
-        try {
-          await fetch(GAS_WEB_APP_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: payload
-          });
-          await new Promise(resolve => setTimeout(resolve, 1200));
-          await pullCloudStateWithTimeout(4000);
-          refreshCategorySelects();
-          applyHeaderBranding();
-          updateHeaderMenuCount();
-          renderManageMenus();
-          renderPosCategories();
-          renderPosMenuGrid();
-          updateCloudSyncBadge('synced');
-          showToast('บันทึกข้อมูลลงชีตเรียบร้อยแล้ว');
-        } catch (err) {
-          updateCloudSyncBadge('retry');
-          showToast('ส่งข้อมูลไปชีตไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ');
-        }
-      } else {
-        menus = nextMenus;
-        renderManageMenus();
-        updateHeaderMenuCount();
-      }
+      try {
+        localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
+        localStorage.setItem('pos_categories_v10', JSON.stringify(categories));
+        localStorage.setItem('pos_settings_v10', JSON.stringify(settings));
+        updateStorageUsageDisplay();
+      } catch (e) {}
+
+      await flushCloudStateNow();
+      showToast('เพิ่ม/บันทึกเมนูและส่งข้อมูลขึ้นชีตแล้ว');
     }
 
     function renderManageMenus() {
@@ -3622,7 +3608,7 @@
         let hasRemoteData = false;
 
         if (d.Menu && typeof d.Menu === 'object' && !Array.isArray(d.Menu)) {
-          if (Array.isArray(d.Menu.menus)) {
+          if (Array.isArray(d.Menu.menus) && (d.Menu.menus.length > 0 || !menus.length)) {
             menus = d.Menu.menus;
             hasRemoteData = true;
           }
@@ -3633,9 +3619,13 @@
           if (d.Menu.settings && typeof d.Menu.settings === 'object') {
             const localFooter = Array.isArray(settings.footerImages) ? settings.footerImages : [];
             const remoteFooter = Array.isArray(d.Menu.settings.footerImages) ? d.Menu.settings.footerImages : [];
+            const prevLogo = settings.logoImg || '';
             settings = Object.assign({}, DEFAULT_SETTINGS, d.Menu.settings);
             if (!remoteFooter.length && localFooter.length) {
               settings.footerImages = localFooter;
+            }
+            if (!settings.logoImg && prevLogo) {
+              settings.logoImg = prevLogo;
             }
             hasRemoteData = true;
           }
@@ -3696,8 +3686,22 @@
       updateHeaderMenuCount();
       updateActiveTablesBadge();
       updateStorageUsageDisplay();
-      const savedTab = safeLoadStorage('pos_active_tab_v10', 'pos');
-      switchMainTab(['pos', 'tables', 'manage', 'expense', 'summary'].includes(savedTab) ? savedTab : 'pos');
+      let savedTab = 'pos';
+      try {
+        const hashMatch = (window.location.hash || '').match(/pos_tab=(pos|tables|manage|expense|summary)/);
+        if (hashMatch && hashMatch[1]) {
+          savedTab = hashMatch[1];
+        } else {
+          const sessTab = sessionStorage.getItem('pos_active_tab_v10');
+          if (['pos', 'tables', 'manage', 'expense', 'summary'].includes(sessTab)) {
+            savedTab = sessTab;
+          } else {
+            const locTab = safeLoadStorage('pos_active_tab_v10', 'pos');
+            if (['pos', 'tables', 'manage', 'expense', 'summary'].includes(locTab)) savedTab = locTab;
+          }
+        }
+      } catch (e) {}
+      switchMainTab(savedTab);
     });
 
     document.addEventListener('visibilitychange', () => {
