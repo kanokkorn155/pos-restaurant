@@ -466,6 +466,20 @@
                 <label class="block text-xs font-semibold text-slate-600 mb-1">ข้อความท้ายบิล (คำขอบคุณ / Wi-Fi)</label>
                 <textarea id="setting-bill-footer" rows="2" oninput="updateReceiptPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm"></textarea>
               </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-semibold text-slate-600">รูปภาพท้ายบิล (QR โค้ดโอนเงิน / ช่องทางร้าน เพิ่มได้หลายรูป)</label>
+                  <button type="button" onclick="clearAllFooterImages()" class="text-[11px] font-bold text-red-600">ลบรูปท้ายบิลทั้งหมด</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <label class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer active:bg-blue-700">
+                    + เพิ่มรูป QR / ช่องทางร้าน
+                    <input type="file" accept="image/*" multiple onchange="handleFooterImagesUpload(event)" class="hidden">
+                  </label>
+                  <span class="text-[11px] text-slate-400">เลือกเพิ่มได้ทีละหลายรูป</span>
+                </div>
+                <div id="setting-footer-images-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+              </div>
               <button type="button" onclick="savePrinterAndReceiptSettings()" class="w-full py-2.5 rounded-2xl bg-orange-500 text-white font-bold text-xs sm:text-sm">
                 บันทึกรูปแบบใบเสร็จ
               </button>
@@ -1133,10 +1147,11 @@
     const DEFAULT_TABLES = [];
 
     const DEFAULT_SETTINGS = {
-      printerName: 'Xprinter XP-N160II (พร้อมพิมพ์)',
+      printerName: '',
       paperSize: '80mm',
       autoConnect: true,
       logoImg: '',
+      footerImages: [],
       billHeader: 'อิ่มจัง POS',
       billSub: 'ใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ\nโทร. 081-234-5678',
       billFooter: 'ขอบคุณที่อุดหนุนครับ'
@@ -2048,6 +2063,15 @@
         </div>
         <div class="text-center border-t border-dashed border-slate-300 pt-2 mt-2.5 text-[11px] text-slate-500">
           ${footerLines}
+          ${Array.isArray(settings.footerImages) && settings.footerImages.length ? `
+            <div class="mt-2 space-y-2">
+              ${settings.footerImages.map((imgSrc, idx) => `
+                <div class="flex flex-col items-center">
+                  <img src="${imgSrc}" alt="Footer ${idx + 1}" class="w-28 h-28 object-contain rounded-lg border border-slate-200 bg-white p-1">
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
       `;
     }
@@ -2642,14 +2666,69 @@
       closeTableFormModal();
     }
 
+    function renderFooterImagesManager() {
+      const box = document.getElementById('setting-footer-images-list');
+      if (!box) return;
+      if (!Array.isArray(settings.footerImages)) settings.footerImages = [];
+      if (!settings.footerImages.length) {
+        box.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-center">ยังไม่มีรูปภาพท้ายบิล</div>`;
+        return;
+      }
+      box.innerHTML = settings.footerImages.map((src, idx) => `
+        <div class="relative border border-slate-200 rounded-xl p-1.5 bg-slate-50 flex flex-col items-center">
+          <img src="${src}" alt="ท้ายบิล ${idx + 1}" class="w-20 h-20 object-contain rounded-lg bg-white">
+          <span class="text-[10px] text-slate-500 font-semibold mt-1">รูปที่ ${idx + 1}</span>
+          <button type="button" onclick="removeFooterImageAt(${idx})" class="mt-1 px-2 py-0.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">ลบรูป</button>
+        </div>
+      `).join('');
+    }
+
+    function handleFooterImagesUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      if (!Array.isArray(settings.footerImages)) settings.footerImages = [];
+      let processed = 0;
+      files.forEach(file => {
+        compressImageFile(file, 360, (dataUrl) => {
+          settings.footerImages.push(dataUrl);
+          processed += 1;
+          if (processed === files.length) {
+            renderFooterImagesManager();
+            updateReceiptPreview();
+            saveAllState();
+            showToast(`เพิ่มรูปท้ายบิล ${files.length} รูปเรียบร้อยแล้ว`);
+          }
+        });
+      });
+      event.target.value = '';
+    }
+
+    function removeFooterImageAt(index) {
+      if (!Array.isArray(settings.footerImages)) return;
+      settings.footerImages.splice(index, 1);
+      renderFooterImagesManager();
+      updateReceiptPreview();
+      saveAllState();
+      showToast('ลบรูปท้ายบิลเรียบร้อยแล้ว');
+    }
+
+    function clearAllFooterImages() {
+      settings.footerImages = [];
+      renderFooterImagesManager();
+      updateReceiptPreview();
+      saveAllState();
+      showToast('ลบรูปท้ายบิลทั้งหมดแล้ว');
+    }
+
     function loadPrinterSettingsForm() {
-      document.getElementById('setting-printer-name').value = settings.printerName;
+      document.getElementById('setting-printer-name').value = settings.printerName || '';
       document.getElementById('setting-paper-size').value = settings.paperSize;
       document.getElementById('setting-auto-connect').checked = settings.autoConnect;
       document.getElementById('setting-bill-header').value = settings.billHeader;
       document.getElementById('setting-bill-sub').value = settings.billSub;
       document.getElementById('setting-bill-footer').value = settings.billFooter;
       updateSettingLogoPreview();
+      renderFooterImagesManager();
       updateReceiptPreview();
     }
 
@@ -2711,12 +2790,13 @@
     }
 
     function savePrinterAndReceiptSettings() {
-      settings.printerName = document.getElementById('setting-printer-name').value.trim() || 'Xprinter XP-N160II (พร้อมพิมพ์)';
+      settings.printerName = document.getElementById('setting-printer-name').value.trim();
       settings.paperSize = document.getElementById('setting-paper-size').value;
       settings.autoConnect = document.getElementById('setting-auto-connect').checked;
       settings.billHeader = document.getElementById('setting-bill-header').value.trim() || 'อิ่มจัง POS';
       settings.billSub = document.getElementById('setting-bill-sub').value;
       settings.billFooter = document.getElementById('setting-bill-footer').value;
+      if (!Array.isArray(settings.footerImages)) settings.footerImages = [];
       saveAllState();
       applyHeaderBranding();
       updateReceiptPreview();
@@ -2744,12 +2824,13 @@
       const statusDot = document.getElementById('printer-status-dot');
       const statusBadge = document.getElementById('printer-status-badge');
 
+      const cleanPrinterName = (settings.printerName || '').trim();
       if (settings.autoConnect) {
-        statusText.textContent = settings.printerName;
+        statusText.textContent = cleanPrinterName ? `${cleanPrinterName} (พร้อมพิมพ์)` : 'เครื่องพิมพ์พร้อมใช้งาน';
         statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
       } else {
-        statusText.textContent = 'เครื่องพิมพ์ยังไม่เชื่อมต่อ';
+        statusText.textContent = cleanPrinterName ? `${cleanPrinterName} (ยังไม่เชื่อมต่อ)` : 'เครื่องพิมพ์ยังไม่เชื่อมต่อ';
         statusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
         statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
       }
