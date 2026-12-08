@@ -27,13 +27,49 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
 
+    @keyframes menuTapFlash {
+      0% {
+        border-color: #ea580c;
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.38);
+        background-color: #fff7ed;
+        transform: scale(0.97);
+      }
+      100% {
+        border-color: #e2e8f0;
+        box-shadow: none;
+        background-color: #ffffff;
+        transform: scale(1);
+      }
+    }
+    .menu-tap-active {
+      animation: menuTapFlash 0.38s ease-out;
+    }
+
     .pos-split-layout {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
     @media (orientation: landscape), (min-width: 640px) {
-      .pos-split-layout {
+      @keyframes menuTapFlash {
+      0% {
+        border-color: #ea580c;
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.38);
+        background-color: #fff7ed;
+        transform: scale(0.97);
+      }
+      100% {
+        border-color: #e2e8f0;
+        box-shadow: none;
+        background-color: #ffffff;
+        transform: scale(1);
+      }
+    }
+    .menu-tap-active {
+      animation: menuTapFlash 0.38s ease-out;
+    }
+
+    .pos-split-layout {
         display: grid !important;
         grid-template-columns: minmax(0, 1.4fr) minmax(310px, 380px) !important;
         gap: 12px !important;
@@ -1051,7 +1087,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwXDeVKwTI3ZWLr41pLg-7y-cOWdZZ_P9giPcs1RzXkJPe5g01pYX3JZJk8vA9earQjw/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwGftChPgxQg5eiin_vJQmb0jd8RP8f-9y8ImlmvtklIIgP-N92I8GAWQGaPSG8qMCi7A/exec";
 
     function escapeHTML(str) {
       return String(str || '')
@@ -1524,7 +1560,7 @@
         return;
       }
       grid.innerHTML = filtered.map(m => `
-        <div onclick="addToPosCart('${m.id}', 1)" class="relative bg-white border border-slate-200 active:border-orange-400 rounded-2xl p-2 cursor-pointer active:scale-[0.98] transition shadow-2xs">
+        <div data-pos-menu-card="${m.id}" onclick="addToPosCart('${m.id}', 1, this)" class="relative bg-white border-2 border-slate-200 rounded-2xl p-2 cursor-pointer transition shadow-2xs">
           <button type="button" onclick="event.stopPropagation(); openQtyModal('pos', '${m.id}', 'add')" class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm shadow-sm flex items-center justify-center">+</button>
           ${getMenuVisualHTML(m, 'h-14')}
           <div class="font-bold text-slate-800 text-xs text-center line-clamp-1">${escapeHTML(m.name)}</div>
@@ -1537,7 +1573,16 @@
       `).join('');
     }
 
-    function addToPosCart(menuId, qty) {
+    function triggerMenuCardFeedback(el, selector) {
+      const card = el || (selector ? document.querySelector(selector) : null);
+      if (!card) return;
+      card.classList.remove('menu-tap-active');
+      void card.offsetWidth;
+      card.classList.add('menu-tap-active');
+    }
+
+    function addToPosCart(menuId, qty, cardEl) {
+      triggerMenuCardFeedback(cardEl, `[data-pos-menu-card="${menuId}"]`);
       const existing = posCart.find(item => item.menuId === menuId);
       if (existing) existing.qty += qty;
       else posCart.push({ menuId, qty });
@@ -1774,7 +1819,7 @@
       const filtered = menus.filter(m => m.active && (tableSelectedCat === 'ทั้งหมด' || m.category === tableSelectedCat) && m.name.toLowerCase().includes(kw));
       const grid = document.getElementById('table-menu-grid');
       grid.innerHTML = filtered.map(m => `
-        <div onclick="addToTableCart('${m.id}', 1)" class="relative bg-white border border-slate-200 active:border-orange-400 rounded-2xl p-2 cursor-pointer active:scale-[0.98] transition shadow-2xs">
+        <div data-table-menu-card="${m.id}" onclick="addToTableCart('${m.id}', 1, this)" class="relative bg-white border-2 border-slate-200 rounded-2xl p-2 cursor-pointer transition shadow-2xs">
           <button type="button" onclick="event.stopPropagation(); openQtyModal('table', '${m.id}', 'add')" class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm shadow-sm flex items-center justify-center">+</button>
           ${getMenuVisualHTML(m, 'h-14')}
           <div class="font-bold text-slate-800 text-xs text-center line-clamp-1">${escapeHTML(m.name)}</div>
@@ -1787,7 +1832,8 @@
       `).join('');
     }
 
-    function addToTableCart(menuId, qty) {
+    function addToTableCart(menuId, qty, cardEl) {
+      triggerMenuCardFeedback(cardEl, `[data-table-menu-card="${menuId}"]`);
       const table = tables.find(t => t.id === currentTableId);
       if (!table) return;
       const existing = table.items.find(it => it.menuId === menuId);
