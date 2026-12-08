@@ -1115,7 +1115,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwGftChPgxQg5eiin_vJQmb0jd8RP8f-9y8ImlmvtklIIgP-N92I8GAWQGaPSG8qMCi7A/exec";
+    const FIREBASE_DB_URL = "https://aimjang-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     function escapeHTML(str) {
       return String(str || '')
@@ -1270,9 +1270,18 @@
     let currentSummarySubView = 'range';
 
     let _lastLocalWriteTs = 0;
+    let _lastResetTs = 0;
     let _cloudPushTimer = null;
     let _cloudRetryTimer = null;
     let _hasPendingCloudSync = false;
+    let _rtStreamSource = null;
+    const _deviceClientId = 'DEV-' + Math.random().toString(36).slice(2, 8);
+
+    function getNormalizedFirebaseUrl() {
+      const raw = (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+      if (!raw || raw.indexOf('https://') !== 0) return '';
+      return raw;
+    }
 
     function updateCloudSyncBadge(state) {
       const badge = document.getElementById('cloud-sync-badge');
@@ -1280,10 +1289,17 @@
       const text = document.getElementById('cloud-sync-text');
       if (!badge || !dot || !text) return;
 
+      if (!getNormalizedFirebaseUrl()) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        text.textContent = 'รอใส่ลิงก์ฐานข้อมูล';
+        return;
+      }
+
       if (state === 'syncing') {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200';
         dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
-        text.textContent = 'กำลังส่งไปชีต...';
+        text.textContent = 'กำลังส่งเรียลไทม์...';
       } else if (state === 'retry') {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200';
         dot.className = 'w-2 h-2 rounded-full bg-rose-500';
@@ -1291,60 +1307,65 @@
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        text.textContent = 'ซิงค์ชีตแล้ว';
+        text.textContent = 'เรียลไทม์ออนไลน์';
       }
     }
 
     async function flushCloudStateNow() {
-      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('/exec') === -1) return;
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!baseUrl) {
+        updateCloudSyncBadge('local');
+        return;
+      }
       _hasPendingCloudSync = true;
       updateCloudSyncBadge('syncing');
       const payload = JSON.stringify({
-        data: {
-          Menu: { menus, categories, settings },
-          Tables: tables,
-          Sales: salesHistory,
-          Expenses: expenseHistory,
-          QuickExpenses: expensePresets
-        }
+        updatedAt: Date.now(),
+        senderId: _deviceClientId,
+        Menu: { menus, categories, settings },
+        Tables: tables,
+        Sales: salesHistory,
+        Expenses: expenseHistory,
+        QuickExpenses: expensePresets
       });
       try {
-        await fetch(GAS_WEB_APP_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        const res = await fetch(`${baseUrl}/aimjang_pos.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json;charset=utf-8' },
           body: payload
         });
+        if (!res.ok) throw new Error('Firebase PUT failed');
         _hasPendingCloudSync = false;
         updateCloudSyncBadge('synced');
       } catch (err) {
-        try {
-          if (navigator.sendBeacon) {
-            navigator.sendBeacon(GAS_WEB_APP_URL, payload);
-          }
-        } catch (e2) {}
         updateCloudSyncBadge('retry');
         clearTimeout(_cloudRetryTimer);
         _cloudRetryTimer = setTimeout(() => {
           if (_hasPendingCloudSync) {
             flushCloudStateNow();
           }
-        }, 4000);
+        }, 3000);
       }
     }
 
     function pushCloudState() {
-      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('/exec') === -1) return;
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!baseUrl) {
+        updateCloudSyncBadge('local');
+        return;
+      }
       _lastLocalWriteTs = Date.now();
       _hasPendingCloudSync = true;
       updateCloudSyncBadge('syncing');
       clearTimeout(_cloudPushTimer);
       _cloudPushTimer = setTimeout(() => {
         flushCloudStateNow();
-      }, 900);
+      }, 350);
     }
 
     function resetAllPosDataToZero() {
+      _lastResetTs = Date.now();
+      try { localStorage.setItem('pos_last_reset_ts_v10', String(_lastResetTs)); } catch (e) {}
       menus = [];
       tables = [];
       salesHistory = [];
@@ -1371,7 +1392,7 @@
       renderTablesGrid();
       renderExpenseHistory();
       renderSummaryPage();
-      pushCloudState();
+      flushCloudStateNow();
     }
 
     async function pullCloudStateIfAvailable() {
@@ -3595,65 +3616,54 @@
       document.getElementById('modal-checkout').classList.remove('hidden');
     }
 
-    async function pullCloudStateWithTimeout(timeoutMs = 3500) {
-      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf('/exec') === -1) return;
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-        const res = await fetch(GAS_WEB_APP_URL, { method: 'GET', signal: controller.signal });
-        clearTimeout(timer);
-        const json = await res.json();
-        if (!json || !json.ok || !json.data) return;
-        const d = json.data;
-        let hasRemoteData = false;
+    function applyRemoteSnapshotToState(d) {
+      if (!d || typeof d !== 'object') return false;
+      if (d.senderId && d.senderId === _deviceClientId && (Date.now() - _lastLocalWriteTs) < 2000) {
+        return false;
+      }
+      if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 2500) {
+        return false;
+      }
 
-        if (d.Menu && typeof d.Menu === 'object' && !Array.isArray(d.Menu)) {
-          if (Array.isArray(d.Menu.menus) && (d.Menu.menus.length > 0 || !menus.length)) {
-            menus = d.Menu.menus;
-            hasRemoteData = true;
-          }
-          if (Array.isArray(d.Menu.categories) && d.Menu.categories.length) {
-            categories = d.Menu.categories;
-            hasRemoteData = true;
-          }
-          if (d.Menu.settings && typeof d.Menu.settings === 'object') {
-            const localFooter = Array.isArray(settings.footerImages) ? settings.footerImages : [];
-            const remoteFooter = Array.isArray(d.Menu.settings.footerImages) ? d.Menu.settings.footerImages : [];
-            const prevLogo = settings.logoImg || '';
-            settings = Object.assign({}, DEFAULT_SETTINGS, d.Menu.settings);
-            if (!remoteFooter.length && localFooter.length) {
-              settings.footerImages = localFooter;
-            }
-            if (!settings.logoImg && prevLogo) {
-              settings.logoImg = prevLogo;
-            }
-            hasRemoteData = true;
-          }
-        } else if (Array.isArray(d.Menu) && (d.Menu.length > 0 || !menus.length)) {
-          menus = d.Menu;
-          hasRemoteData = true;
+      let changed = false;
+      if (d.Menu && typeof d.Menu === 'object' && !Array.isArray(d.Menu)) {
+        if (Array.isArray(d.Menu.menus)) {
+          menus = d.Menu.menus;
+          changed = true;
         }
+        if (Array.isArray(d.Menu.categories) && d.Menu.categories.length) {
+          categories = d.Menu.categories;
+          changed = true;
+        }
+        if (d.Menu.settings && typeof d.Menu.settings === 'object') {
+          settings = Object.assign({}, DEFAULT_SETTINGS, d.Menu.settings);
+          changed = true;
+        }
+      }
 
-        if (Array.isArray(d.Tables)) {
-          tables = d.Tables;
-          hasRemoteData = true;
-        }
-        if (Array.isArray(d.Sales) && (d.Sales.length > 0 || !salesHistory.length)) {
-          const remoteBills = d.Sales.map(b => ({ ...b, date: b.date || getTodayStr() }));
-          const localOnlyBills = salesHistory.filter(lb => !remoteBills.some(rb => rb.billNo === lb.billNo));
-          salesHistory = [...localOnlyBills, ...remoteBills];
-          hasRemoteData = true;
-        }
-        if (Array.isArray(d.Expenses)) {
-          expenseHistory = d.Expenses;
-          hasRemoteData = true;
-        }
-        if (Array.isArray(d.QuickExpenses) && d.QuickExpenses.length) {
-          expensePresets = d.QuickExpenses;
-          hasRemoteData = true;
-        }
+      if (Array.isArray(d.Tables)) {
+        tables = d.Tables;
+        changed = true;
+      }
 
-        if (hasRemoteData) {
+      const savedResetTs = parseInt(localStorage.getItem('pos_last_reset_ts_v10') || '0', 10);
+      const recentReset = (Date.now() - Math.max(_lastResetTs, savedResetTs)) < 15000;
+
+      if (Array.isArray(d.Sales) && (!recentReset || d.Sales.length === 0)) {
+        salesHistory = d.Sales.map(b => ({ ...b, date: b.date || getTodayStr() }));
+        changed = true;
+      }
+      if (Array.isArray(d.Expenses)) {
+        expenseHistory = d.Expenses;
+        changed = true;
+      }
+      if (Array.isArray(d.QuickExpenses)) {
+        expensePresets = d.QuickExpenses;
+        changed = true;
+      }
+
+      if (changed) {
+        try {
           localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
           localStorage.setItem('pos_categories_v10', JSON.stringify(categories));
           localStorage.setItem('pos_tables_v10', JSON.stringify(tables));
@@ -3661,10 +3671,101 @@
           localStorage.setItem('pos_exp_presets_v10', JSON.stringify(expensePresets));
           localStorage.setItem('pos_expenses_v10', JSON.stringify(expenseHistory));
           localStorage.setItem('pos_sales_v10', JSON.stringify(salesHistory));
+        } catch (e) {}
+      }
+      return changed;
+    }
+
+    function rerenderAllActiveViewsQuietly() {
+      const checkoutModal = document.getElementById('modal-checkout');
+      const isCheckoutOpen = checkoutModal && !checkoutModal.classList.contains('hidden');
+      const posCashFocused = parseInt(posCashStr || '0', 10) > 0;
+      const tableCashFocused = parseInt(tableCashStr || '0', 10) > 0;
+
+      refreshCategorySelects();
+      applyHeaderBranding();
+      updateHeaderMenuCount();
+      updateActiveTablesBadge();
+      updateStorageUsageDisplay();
+      renderPosCategories();
+      renderPosMenuGrid();
+      if (!isCheckoutOpen && !posCashFocused) {
+        renderPosCart();
+      }
+      if (currentTableId) {
+        renderTableCategories();
+        renderTableMenuGrid();
+        if (!isCheckoutOpen && !tableCashFocused) {
+          renderTableCart();
+        }
+      } else {
+        renderTablesGrid();
+      }
+      renderManageMenus();
+      renderManageCategories();
+      renderManageTables();
+      renderManageExpensePresets();
+      renderExpenseHistory();
+      renderMonthlyExpenseSummary();
+      renderSummaryPage();
+      renderMonthlySalesSummary();
+      updateCloudSyncBadge('synced');
+    }
+
+    async function pullCloudStateWithTimeout(timeoutMs = 3500) {
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!baseUrl) {
+        updateCloudSyncBadge('local');
+        return;
+      }
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const res = await fetch(`${baseUrl}/aimjang_pos.json`, { method: 'GET', signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json && typeof json === 'object') {
+          applyRemoteSnapshotToState(json);
+          updateCloudSyncBadge('synced');
         } else {
-          await pushCloudState();
+          await flushCloudStateNow();
         }
       } catch (err) {}
+    }
+
+    function startRealtimeStreamListener() {
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!baseUrl || typeof EventSource === 'undefined') return;
+      try {
+        if (_rtStreamSource) {
+          _rtStreamSource.close();
+          _rtStreamSource = null;
+        }
+        const es = new EventSource(`${baseUrl}/aimjang_pos.json`);
+        _rtStreamSource = es;
+
+        const handleEvent = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.data || '{}');
+            const incoming = parsed && parsed.data;
+            if (!incoming || typeof incoming !== 'object') return;
+            if (parsed.path === '/' || parsed.path === null) {
+              if (applyRemoteSnapshotToState(incoming)) {
+                rerenderAllActiveViewsQuietly();
+              }
+            } else {
+              pullCloudStateWithTimeout(3000).then(() => rerenderAllActiveViewsQuietly());
+            }
+          } catch (e) {}
+        };
+
+        es.addEventListener('put', handleEvent);
+        es.addEventListener('patch', handleEvent);
+        es.onerror = () => {
+          updateCloudSyncBadge('synced');
+        };
+      } catch (e) {}
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -3680,6 +3781,7 @@
       document.getElementById('sum-filter-end').value = today;
 
       await pullCloudStateWithTimeout(3500);
+      startRealtimeStreamListener();
 
       refreshCategorySelects();
       applyHeaderBranding();
