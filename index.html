@@ -3672,18 +3672,54 @@
     }
 
     function applyRemoteSnapshotToState(d) {
+      if (d === null) {
+        if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 2000) return false;
+        menus = [];
+        tables = [];
+        salesHistory = [];
+        expenseHistory = [];
+        posCart = [];
+        posCashStr = '';
+        currentTableId = null;
+        tableCashStr = '';
+        try {
+          localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
+          localStorage.setItem('pos_tables_v10', JSON.stringify(tables));
+          localStorage.setItem('pos_sales_v10', JSON.stringify(salesHistory));
+          localStorage.setItem('pos_expenses_v10', JSON.stringify(expenseHistory));
+        } catch (e) {}
+        return true;
+      }
+
       if (!d || typeof d !== 'object') return false;
-      if (d.senderId && d.senderId === _deviceClientId && (Date.now() - _lastLocalWriteTs) < 2000) {
+      if (d.senderId && d.senderId === _deviceClientId && (Date.now() - _lastLocalWriteTs) < 1500) {
         return false;
       }
-      if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 2500) {
+      if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 1500) {
+        return false;
+      }
+
+      const savedResetTs = parseInt(localStorage.getItem('pos_last_reset_ts_v10') || '0', 10);
+      const localResetTs = Math.max(_lastResetTs, savedResetTs);
+      const remoteUpdatedAt = Number(d.updatedAt || 0);
+      const remoteIsClearedSnapshot =
+        (!d.Menu || (Array.isArray(d.Menu.menus) && d.Menu.menus.length === 0)) &&
+        (!d.Tables || (Array.isArray(d.Tables) && d.Tables.length === 0)) &&
+        (!d.Sales || (Array.isArray(d.Sales) && d.Sales.length === 0)) &&
+        (!d.Expenses || (Array.isArray(d.Expenses) && d.Expenses.length === 0));
+
+      if (remoteIsClearedSnapshot && localResetTs > 0 && remoteUpdatedAt > 0 && remoteUpdatedAt < localResetTs) {
         return false;
       }
 
       let changed = false;
+
       if (d.Menu && typeof d.Menu === 'object' && !Array.isArray(d.Menu)) {
         if (Array.isArray(d.Menu.menus)) {
           menus = d.Menu.menus;
+          changed = true;
+        } else if (d.Menu.menus === null || d.Menu.menus === undefined) {
+          menus = [];
           changed = true;
         }
         if (Array.isArray(d.Menu.categories) && d.Menu.categories.length) {
@@ -3694,39 +3730,56 @@
           settings = Object.assign({}, DEFAULT_SETTINGS, d.Menu.settings);
           changed = true;
         }
+      } else if (remoteIsClearedSnapshot) {
+        menus = [];
+        changed = true;
       }
 
       if (Array.isArray(d.Tables)) {
         const incomingTables = normalizeTablesArray(d.Tables);
         const savedTableWriteTs = parseInt(localStorage.getItem('pos_tables_write_ts_v10') || '0', 10);
-        const recentLocalTableWrite = (Date.now() - Math.max(_lastLocalWriteTs, savedTableWriteTs)) < 12000;
-        const remoteUpdatedAt = Number(d.updatedAt || 0);
+        const recentLocalTableWrite = (Date.now() - Math.max(_lastLocalWriteTs, savedTableWriteTs)) < 5000;
         const remoteIsOlder = remoteUpdatedAt > 0 && savedTableWriteTs > 0 && remoteUpdatedAt < savedTableWriteTs;
 
-        if (!recentReset && recentLocalTableWrite && incomingTables.length < tables.length) {
+        if (recentLocalTableWrite && incomingTables.length < tables.length) {
           // Keep newly added local tables until local write finishes syncing
-        } else if (!recentReset && remoteIsOlder && incomingTables.length === 0 && tables.length > 0) {
+        } else if (remoteIsOlder && incomingTables.length === 0 && tables.length > 0) {
           // Avoid stale empty remote snapshot clobbering existing tables
         } else {
           tables = incomingTables;
           changed = true;
         }
-      }
-
-      const savedResetTs = parseInt(localStorage.getItem('pos_last_reset_ts_v10') || '0', 10);
-      const recentReset = (Date.now() - Math.max(_lastResetTs, savedResetTs)) < 15000;
-
-      if (Array.isArray(d.Sales) && (!recentReset || d.Sales.length === 0)) {
-        salesHistory = d.Sales.map(b => ({ ...b, date: b.date || getTodayStr() }));
+      } else if (remoteIsClearedSnapshot) {
+        tables = [];
         changed = true;
       }
+
+      if (Array.isArray(d.Sales)) {
+        salesHistory = d.Sales.map(b => ({ ...b, date: b.date || getTodayStr() }));
+        changed = true;
+      } else if (remoteIsClearedSnapshot) {
+        salesHistory = [];
+        changed = true;
+      }
+
       if (Array.isArray(d.Expenses)) {
         expenseHistory = d.Expenses;
         changed = true;
+      } else if (remoteIsClearedSnapshot) {
+        expenseHistory = [];
+        changed = true;
       }
+
       if (Array.isArray(d.QuickExpenses)) {
         expensePresets = d.QuickExpenses;
         changed = true;
+      }
+
+      if (remoteIsClearedSnapshot && changed) {
+        posCart = [];
+        posCashStr = '';
+        currentTableId = null;
+        tableCashStr = '';
       }
 
       if (changed) {
@@ -3792,7 +3845,10 @@
         clearTimeout(timer);
         if (!res.ok) return;
         const json = await res.json();
-        if (json && typeof json === 'object') {
+        if (json === null) {
+          applyRemoteSnapshotToState(null);
+          updateCloudSyncBadge('synced');
+        } else if (json && typeof json === 'object') {
           applyRemoteSnapshotToState(json);
           updateCloudSyncBadge('synced');
         } else {
@@ -3815,8 +3871,8 @@
         const handleEvent = (evt) => {
           try {
             const parsed = JSON.parse(evt.data || '{}');
-            const incoming = parsed && parsed.data;
-            if (!incoming || typeof incoming !== 'object') return;
+            const incoming = parsed ? parsed.data : undefined;
+            if (incoming === undefined) return;
             if (parsed.path === '/' || parsed.path === null) {
               if (applyRemoteSnapshotToState(incoming)) {
                 rerenderAllActiveViewsQuietly();
