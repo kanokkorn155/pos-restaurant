@@ -1322,6 +1322,7 @@
       updateCloudSyncBadge('syncing');
       const payload = JSON.stringify({
         updatedAt: Date.now(),
+        resetAt: _lastResetTs || 0,
         senderId: _deviceClientId,
         Menu: { menus, categories, settings },
         Tables: tables,
@@ -1364,9 +1365,13 @@
       }, 350);
     }
 
-    function resetAllPosDataToZero() {
-      _lastResetTs = Date.now();
-      try { localStorage.setItem('pos_last_reset_ts_v10', String(_lastResetTs)); } catch (e) {}
+    let _lastAppliedResetTs = 0;
+
+    async function resetAllPosDataToZero() {
+      const nowTs = Date.now();
+      _lastResetTs = nowTs;
+      _lastAppliedResetTs = nowTs;
+      _lastLocalWriteTs = nowTs;
       menus = [];
       tables = [];
       salesHistory = [];
@@ -1375,25 +1380,19 @@
       posCashStr = '';
       currentTableId = null;
       tableCashStr = '';
-      localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
-      localStorage.setItem('pos_categories_v10', JSON.stringify(categories));
-      localStorage.setItem('pos_tables_v10', JSON.stringify(tables));
-      localStorage.setItem('pos_settings_v10', JSON.stringify(settings));
-      localStorage.setItem('pos_exp_presets_v10', JSON.stringify(expensePresets));
-      localStorage.setItem('pos_expenses_v10', JSON.stringify(expenseHistory));
-      localStorage.setItem('pos_sales_v10', JSON.stringify(salesHistory));
-      refreshCategorySelects();
-      applyHeaderBranding();
-      updateHeaderMenuCount();
-      updateActiveTablesBadge();
-      updateStorageUsageDisplay();
-      renderPosCategories();
-      renderPosMenuGrid();
-      renderPosCart();
-      renderTablesGrid();
-      renderExpenseHistory();
-      renderSummaryPage();
-      flushCloudStateNow();
+      try {
+        localStorage.setItem('pos_last_reset_ts_v10', String(nowTs));
+        localStorage.setItem('pos_tables_write_ts_v10', '0');
+        localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
+        localStorage.setItem('pos_categories_v10', JSON.stringify(categories));
+        localStorage.setItem('pos_tables_v10', JSON.stringify(tables));
+        localStorage.setItem('pos_settings_v10', JSON.stringify(settings));
+        localStorage.setItem('pos_exp_presets_v10', JSON.stringify(expensePresets));
+        localStorage.setItem('pos_expenses_v10', JSON.stringify(expenseHistory));
+        localStorage.setItem('pos_sales_v10', JSON.stringify(salesHistory));
+      } catch (e) {}
+      rerenderAllActiveViewsQuietly();
+      await flushCloudStateNow();
     }
 
     async function pullCloudStateIfAvailable() {
@@ -3673,7 +3672,7 @@
 
     function applyRemoteSnapshotToState(d) {
       if (d === null) {
-        if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 2000) return false;
+        if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 1500) return false;
         menus = [];
         tables = [];
         salesHistory = [];
@@ -3683,6 +3682,7 @@
         currentTableId = null;
         tableCashStr = '';
         try {
+          localStorage.setItem('pos_tables_write_ts_v10', '0');
           localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
           localStorage.setItem('pos_tables_v10', JSON.stringify(tables));
           localStorage.setItem('pos_sales_v10', JSON.stringify(salesHistory));
@@ -3692,11 +3692,35 @@
       }
 
       if (!d || typeof d !== 'object') return false;
-      if (d.senderId && d.senderId === _deviceClientId && (Date.now() - _lastLocalWriteTs) < 1500) {
+      if (d.senderId && d.senderId === _deviceClientId && (Date.now() - _lastLocalWriteTs) < 1200) {
         return false;
       }
-      if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 1500) {
+      if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 1200) {
         return false;
+      }
+
+      const remoteResetAt = Number(d.resetAt || 0);
+      const isNewRemoteReset = remoteResetAt > 0 && remoteResetAt > _lastAppliedResetTs;
+      if (isNewRemoteReset) {
+        _lastAppliedResetTs = remoteResetAt;
+        _lastResetTs = remoteResetAt;
+        menus = [];
+        tables = [];
+        salesHistory = [];
+        expenseHistory = [];
+        posCart = [];
+        posCashStr = '';
+        currentTableId = null;
+        tableCashStr = '';
+        try {
+          localStorage.setItem('pos_last_reset_ts_v10', String(remoteResetAt));
+          localStorage.setItem('pos_tables_write_ts_v10', '0');
+          localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
+          localStorage.setItem('pos_tables_v10', JSON.stringify(tables));
+          localStorage.setItem('pos_sales_v10', JSON.stringify(salesHistory));
+          localStorage.setItem('pos_expenses_v10', JSON.stringify(expenseHistory));
+        } catch (e) {}
+        return true;
       }
 
       const savedResetTs = parseInt(localStorage.getItem('pos_last_reset_ts_v10') || '0', 10);
