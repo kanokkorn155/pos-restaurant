@@ -1186,7 +1186,7 @@
 
     const DEFAULT_SALES = [];
 
-    const DEFAULT_CATEGORIES = ['จานเดียว', 'กับข้าว', 'เครื่องดื่ม', 'ของหวาน'];
+    const DEFAULT_CATEGORIES = ['อาหารหลัก', 'เครื่องดื่ม', 'ของทานเล่น', 'ของหวาน'];
 
     let menus = safeLoadStorage('pos_menus_v10', DEFAULT_MENUS);
     let categories = safeLoadStorage('pos_categories_v10', DEFAULT_CATEGORIES);
@@ -1205,13 +1205,14 @@
     }));
 
     function getOrderedCategories() {
-      const list = Array.isArray(categories) && categories.length ? [...categories] : [...DEFAULT_CATEGORIES];
-      menus.forEach(m => {
-        if (m.category && !list.includes(m.category)) {
-          list.push(m.category);
-        }
+      const base = Array.isArray(categories) && categories.length ? [...categories] : [...DEFAULT_CATEGORIES];
+      const seen = new Set();
+      return base.filter(c => {
+        const clean = String(c || '').trim();
+        if (!clean || seen.has(clean)) return false;
+        seen.add(clean);
+        return true;
       });
-      return list;
     }
 
     function refreshCategorySelects() {
@@ -1636,17 +1637,14 @@
       renderPosMenuGrid();
     }
 
-    function renderPosMenuGrid() {
-      const kw = document.getElementById('pos-search-input').value.trim().toLowerCase();
-      const filtered = menus.filter(m => m.active && (posSelectedCat === 'ทั้งหมด' || m.category === posSelectedCat) && m.name.toLowerCase().includes(kw));
-      const grid = document.getElementById('pos-menu-grid');
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">ไม่พบรายการเมนูที่ค้นหา</div>`;
-        return;
-      }
-      grid.innerHTML = filtered.map(m => `
-        <div data-pos-menu-card="${m.id}" onclick="addToPosCart('${m.id}', 1, this)" class="relative bg-white border-2 border-slate-200 rounded-2xl p-2 cursor-pointer transition shadow-2xs">
-          <button type="button" onclick="event.stopPropagation(); openQtyModal('pos', '${m.id}', 'add')" class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm shadow-sm flex items-center justify-center">+</button>
+    function buildMenuCardHTML(m, mode) {
+      const isTable = mode === 'table';
+      const cardAttr = isTable ? `data-table-menu-card="${m.id}"` : `data-pos-menu-card="${m.id}"`;
+      const addFn = isTable ? `addToTableCart('${m.id}', 1, this)` : `addToPosCart('${m.id}', 1, this)`;
+      const qtyFn = isTable ? `openQtyModal('table', '${m.id}', 'add')` : `openQtyModal('pos', '${m.id}', 'add')`;
+      return `
+        <div ${cardAttr} onclick="${addFn}" class="relative bg-white border-2 border-slate-200 rounded-2xl p-2 cursor-pointer transition shadow-2xs">
+          <button type="button" onclick="event.stopPropagation(); ${qtyFn}" class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm shadow-sm flex items-center justify-center">+</button>
           ${getMenuVisualHTML(m, 'h-14')}
           <div class="font-bold text-slate-800 text-xs text-center line-clamp-1">${escapeHTML(m.name)}</div>
           <div class="text-[10px] text-slate-400 text-center mb-1">${escapeHTML(m.category)}</div>
@@ -1655,7 +1653,52 @@
             <span class="text-orange-500 text-[11px] font-bold">+1</span>
           </div>
         </div>
-      `).join('');
+      `;
+    }
+
+    function renderGroupedMenuGrid(filteredMenus, selectedCat, mode) {
+      if (!filteredMenus.length) {
+        return `<div class="text-center py-10 text-xs text-slate-400">ไม่พบรายการเมนูที่ค้นหา</div>`;
+      }
+
+      const orderedCats = getOrderedCategories();
+      const extraCats = [];
+      filteredMenus.forEach(m => {
+        if (m.category && !orderedCats.includes(m.category) && !extraCats.includes(m.category)) {
+          extraCats.push(m.category);
+        }
+      });
+
+      const catsToRender = selectedCat === 'ทั้งหมด'
+        ? [...orderedCats, ...extraCats]
+        : [selectedCat];
+
+      const sectionsHTML = catsToRender.map(cat => {
+        const itemsInCat = filteredMenus.filter(m => m.category === cat);
+        if (!itemsInCat.length) return '';
+        const pastel = getPastelStyle(cat);
+        return `
+          <div class="mb-4 last:mb-0">
+            <div class="flex items-center justify-between px-3 py-1.5 rounded-xl border ${pastel} mb-2">
+              <span class="font-bold text-xs sm:text-sm">${escapeHTML(cat)}</span>
+              <span class="text-[11px] font-semibold opacity-80">${itemsInCat.length} เมนู</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${itemsInCat.map(m => buildMenuCardHTML(m, mode)).join('')}
+            </div>
+          </div>
+        `;
+      }).filter(Boolean).join('');
+
+      return sectionsHTML || `<div class="text-center py-10 text-xs text-slate-400">ไม่พบรายการเมนูในหมวดหมู่นี้</div>`;
+    }
+
+    function renderPosMenuGrid() {
+      const kw = document.getElementById('pos-search-input').value.trim().toLowerCase();
+      const filtered = menus.filter(m => m.active && (posSelectedCat === 'ทั้งหมด' || m.category === posSelectedCat) && m.name.toLowerCase().includes(kw));
+      const grid = document.getElementById('pos-menu-grid');
+      grid.className = 'block';
+      grid.innerHTML = renderGroupedMenuGrid(filtered, posSelectedCat, 'pos');
     }
 
     function triggerMenuCardFeedback(el, selector) {
@@ -1903,18 +1946,8 @@
       const kw = document.getElementById('table-search-input').value.trim().toLowerCase();
       const filtered = menus.filter(m => m.active && (tableSelectedCat === 'ทั้งหมด' || m.category === tableSelectedCat) && m.name.toLowerCase().includes(kw));
       const grid = document.getElementById('table-menu-grid');
-      grid.innerHTML = filtered.map(m => `
-        <div data-table-menu-card="${m.id}" onclick="addToTableCart('${m.id}', 1, this)" class="relative bg-white border-2 border-slate-200 rounded-2xl p-2 cursor-pointer transition shadow-2xs">
-          <button type="button" onclick="event.stopPropagation(); openQtyModal('table', '${m.id}', 'add')" class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-blue-600 active:bg-blue-700 text-white font-bold text-sm shadow-sm flex items-center justify-center">+</button>
-          ${getMenuVisualHTML(m, 'h-14')}
-          <div class="font-bold text-slate-800 text-xs text-center line-clamp-1">${escapeHTML(m.name)}</div>
-          <div class="text-[10px] text-slate-400 text-center mb-1">${escapeHTML(m.category)}</div>
-          <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-            <span class="font-bold text-orange-500 text-xs sm:text-sm">฿${m.price}</span>
-            <span class="text-orange-500 text-[11px] font-bold">+1</span>
-          </div>
-        </div>
-      `).join('');
+      grid.className = 'block';
+      grid.innerHTML = renderGroupedMenuGrid(filtered, tableSelectedCat, 'table');
     }
 
     function addToTableCart(menuId, qty, cardEl) {
