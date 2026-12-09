@@ -1174,7 +1174,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const APP_BUILD_VERSION = '20261209_05';
+    const APP_BUILD_VERSION = '20261209_06';
 
     (function enforceLatestBuildVersion() {
       try {
@@ -3909,15 +3909,20 @@
         changed = true;
       }
 
-      if (Array.isArray(d.QuickExpenses)) {
+      if (Array.isArray(d.QuickExpenses) || (d.QuickExpenses && typeof d.QuickExpenses === 'object')) {
+        const rawPresets = Array.isArray(d.QuickExpenses) ? d.QuickExpenses : Object.values(d.QuickExpenses);
+        const cleanPresets = rawPresets.filter(p => p && typeof p === 'object' && p.name && String(p.name).trim());
         const savedPresetWriteTs = parseInt(localStorage.getItem('pos_presets_write_ts_v10') || '0', 10);
-        const recentLocalPresetWrite = (Date.now() - Math.max(_lastLocalWriteTs, savedPresetWriteTs)) < 5000;
+        const recentLocalPresetWrite = (Date.now() - Math.max(_lastLocalWriteTs, savedPresetWriteTs)) < 2500;
         const remoteUpdatedAt = Number(d.updatedAt || 0);
         const remoteIsOlder = remoteUpdatedAt > 0 && savedPresetWriteTs > 0 && remoteUpdatedAt < savedPresetWriteTs;
         if (!(recentLocalPresetWrite && remoteIsOlder)) {
-          expensePresets = d.QuickExpenses;
+          expensePresets = cleanPresets;
           changed = true;
         }
+      } else if (d.QuickExpenses === null) {
+        expensePresets = [];
+        changed = true;
       }
 
       if (remoteIsClearedSnapshot && changed) {
@@ -4141,7 +4146,7 @@
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
-        const res = await fetch(`${baseUrl}/aimjang_pos.json`, { method: 'GET', signal: controller.signal });
+        const res = await fetch(`${baseUrl}/aimjang_pos.json?_t=${Date.now()}`, { method: 'GET', cache: 'no-store', signal: controller.signal });
         clearTimeout(timer);
         if (!res.ok) return;
         const json = await res.json();
@@ -4174,9 +4179,8 @@
             const incoming = parsed ? parsed.data : undefined;
             if (incoming === undefined) return;
             if (parsed.path === '/' || parsed.path === null) {
-              if (applyRemoteSnapshotToState(incoming)) {
-                rerenderAllActiveViewsQuietly();
-              }
+              applyRemoteSnapshotToState(incoming);
+              rerenderAllActiveViewsQuietly();
             } else {
               pullCloudStateWithTimeout(3000).then(() => rerenderAllActiveViewsQuietly());
             }
