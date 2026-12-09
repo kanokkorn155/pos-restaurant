@@ -1015,25 +1015,19 @@
 
         <div class="border border-orange-200 bg-orange-50/50 rounded-2xl p-3 space-y-2.5">
           <label class="flex items-center justify-between cursor-pointer">
-            <span class="text-xs font-bold text-slate-900">เปิดโปรพิเศษ / ตัวเลือกเพิ่ม (พิเศษ, ไข่ดาว, ท็อปปิ้ง)</span>
+            <span class="text-xs font-bold text-slate-900">เปิดโปรพิเศษ / ท็อปปิ้งเพิ่มเติม</span>
             <input type="checkbox" id="form-menu-promo-enabled" onchange="toggleMenuPromoPanel()" class="w-4 h-4 accent-orange-600">
           </label>
 
           <div id="form-menu-promo-panel" class="hidden space-y-2.5 pt-2 border-t border-orange-200/70">
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">ราคาพิเศษ (บาท)</label>
-                <input type="text" id="form-menu-special-price" readonly onclick="setActiveMenuPriceField('special')" placeholder="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-right font-bold text-xs text-slate-900 cursor-pointer">
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">ราคาเพิ่มไข่ดาว (บาท)</label>
-                <input type="text" id="form-menu-egg-price" readonly onclick="setActiveMenuPriceField('egg')" placeholder="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-right font-bold text-xs text-slate-900 cursor-pointer">
-              </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">ราคาพิเศษ (บาท)</label>
+              <input type="text" id="form-menu-special-price" readonly onclick="setActiveMenuPriceField('special')" placeholder="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-right font-bold text-xs text-slate-900 cursor-pointer">
             </div>
 
             <div>
               <div class="flex items-center justify-between mb-1">
-                <span class="text-[11px] font-semibold text-slate-700">ท็อปปิ้งเพิ่มเติม</span>
+                <span class="text-[11px] font-semibold text-slate-700">ท็อปปิ้งเพิ่มเติม (เช่น ไข่ดาว, เพิ่มข้าว, หมูกรอบ)</span>
                 <span id="form-menu-active-field-label" class="text-[10px] font-bold text-orange-600">กำลังกรอก: ราคาธรรมดา</span>
               </div>
               <div class="flex items-center gap-1.5 mb-2">
@@ -1219,16 +1213,6 @@
           <div id="opt-size-choices" class="grid grid-cols-2 gap-2"></div>
         </div>
 
-        <div id="opt-egg-group" class="hidden">
-          <label class="flex items-center justify-between p-2.5 rounded-2xl border border-slate-200 bg-slate-50 cursor-pointer">
-            <span class="text-xs font-bold text-slate-800">+ ไข่ดาว</span>
-            <span class="flex items-center gap-2">
-              <span id="opt-egg-price-label" class="text-xs font-bold text-orange-600">+฿0</span>
-              <input type="checkbox" id="opt-egg-checkbox" onchange="updateMenuOptionsPreview()" class="w-4 h-4 accent-orange-600">
-            </span>
-          </label>
-        </div>
-
         <div id="opt-toppings-group" class="hidden space-y-1.5">
           <div class="text-xs font-bold text-slate-700">ท็อปปิ้งเพิ่มเติม</div>
           <div id="opt-toppings-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
@@ -1251,7 +1235,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const APP_BUILD_VERSION = '20261209_08';
+    const APP_BUILD_VERSION = '20261209_09';
 
     (function enforceLatestBuildVersion() {
       try {
@@ -1869,9 +1853,8 @@
     function menuHasOptions(menu) {
       if (!menu || !menu.promoEnabled) return false;
       const hasSpecial = Number(menu.specialPrice || 0) > 0;
-      const hasEgg = Number(menu.eggPrice || 0) > 0;
       const hasToppings = Array.isArray(menu.toppings) && menu.toppings.length > 0;
-      return hasSpecial || hasEgg || hasToppings;
+      return hasSpecial || hasToppings;
     }
 
     function getCartItemKey(item) {
@@ -1978,11 +1961,14 @@
     }
     function clearPosCash() { posCashStr = ''; renderPosCart(); }
     function backspacePosCash() { posCashStr = posCashStr.slice(0, -1); renderPosCart(); }
+    function getCartItemUnitPrice(it) {
+      if (typeof it.unitPrice === 'number' && it.unitPrice > 0) return it.unitPrice;
+      const m = menus.find(x => x.id === it.menuId);
+      return m ? Number(m.price || 0) : 0;
+    }
+
     function setPosExactCash() {
-      const total = posCart.reduce((sum, it) => {
-        const m = menus.find(x => x.id === it.menuId);
-        return sum + (m ? m.price * it.qty : 0);
-      }, 0);
+      const total = posCart.reduce((sum, it) => sum + (getCartItemUnitPrice(it) * it.qty), 0);
       posCashStr = total > 0 ? String(total) : '';
       renderPosCart();
     }
@@ -1996,10 +1982,7 @@
       const busyTables = tables.filter(t => t.items && t.items.length > 0);
       const emptyCount = tables.length - busyTables.length;
       const pendingSum = busyTables.reduce((sum, t) => {
-        return sum + t.items.reduce((s, it) => {
-          const m = menus.find(x => x.id === it.menuId);
-          return s + (m ? m.price * it.qty : 0);
-        }, 0);
+        return sum + t.items.reduce((s, it) => s + (getCartItemUnitPrice(it) * it.qty), 0);
       }, 0);
 
       document.getElementById('active-tables-badge').textContent = busyTables.length;
@@ -2018,10 +2001,7 @@
 
       const grid = document.getElementById('tables-card-grid');
       grid.innerHTML = tables.map(t => {
-        const total = t.items.reduce((sum, it) => {
-          const m = menus.find(x => x.id === it.menuId);
-          return sum + (m ? m.price * it.qty : 0);
-        }, 0);
+        const total = t.items.reduce((sum, it) => sum + (getCartItemUnitPrice(it) * it.qty), 0);
         const qty = t.items.reduce((sum, it) => sum + it.qty, 0);
         const hasOrder = qty > 0;
 
@@ -2249,10 +2229,7 @@
     function setTableExactCash() {
       const table = tables.find(t => t.id === currentTableId);
       if (!table) return;
-      const total = table.items.reduce((sum, it) => {
-        const m = menus.find(x => x.id === it.menuId);
-        return sum + (m ? m.price * it.qty : 0);
-      }, 0);
+      const total = table.items.reduce((sum, it) => sum + (getCartItemUnitPrice(it) * it.qty), 0);
       tableCashStr = total > 0 ? String(total) : '';
       renderTableCart();
     }
@@ -2268,7 +2245,6 @@
       const menu = menus.find(m => m.id === menuId);
       if (!menu) return;
       const hasSpecial = Number(menu.specialPrice || 0) > 0;
-      const hasEgg = Number(menu.eggPrice || 0) > 0;
       const toppings = Array.isArray(menu.toppings) ? menu.toppings : [];
 
       pendingOptionSelection = {
@@ -2299,17 +2275,6 @@
             ธรรมดา (฿${menu.price})
           </button>
         `;
-      }
-
-      const eggGroup = document.getElementById('opt-egg-group');
-      const eggCheckbox = document.getElementById('opt-egg-checkbox');
-      if (hasEgg) {
-        eggGroup.classList.remove('hidden');
-        document.getElementById('opt-egg-price-label').textContent = `+฿${Number(menu.eggPrice)}`;
-        eggCheckbox.checked = false;
-      } else {
-        eggGroup.classList.add('hidden');
-        eggCheckbox.checked = false;
       }
 
       const toppingsGroup = document.getElementById('opt-toppings-group');
@@ -2359,17 +2324,10 @@
       const keys = [];
 
       if (isSpecial) {
-        labels.push('พิเศษ');
+        labels.push(`พิเศษ ฿${Number(menu.specialPrice)}`);
         keys.push('พิเศษ');
       } else {
         keys.push('ธรรมดา');
-      }
-
-      const eggCheckbox = document.getElementById('opt-egg-checkbox');
-      if (eggCheckbox && eggCheckbox.checked && Number(menu.eggPrice || 0) > 0) {
-        unitPrice += Number(menu.eggPrice);
-        labels.push('ไข่ดาว');
-        keys.push('ไข่ดาว');
       }
 
       const toppings = Array.isArray(menu.toppings) ? menu.toppings : [];
@@ -2378,9 +2336,10 @@
           const idx = Number(cb.dataset.tpIdx);
           const tp = toppings[idx];
           if (tp) {
-            unitPrice += Number(tp.price || 0);
-            labels.push(tp.name);
-            keys.push('tp:' + tp.name);
+            const tpPrice = Number(tp.price || 0);
+            unitPrice += tpPrice;
+            labels.push(`${tp.name} +฿${tpPrice}`);
+            keys.push('tp:' + tp.name + ':' + tpPrice);
           }
         }
       });
@@ -2419,21 +2378,30 @@
       }
     }
 
-    function openQtyModal(target, menuId, mode) {
-      const menu = menus.find(m => m.id === menuId);
-      if (!menu) return;
-      qtyModalContext = { target, menuId, mode };
+    function openQtyModal(target, menuIdOrKey, mode) {
+      let unitPrice = 0;
+      let displayName = '';
       if (mode === 'set') {
         const list = target === 'pos' ? posCart : (tables.find(t => t.id === currentTableId)?.items || []);
-        const found = list.find(x => x.menuId === menuId);
-        qtyModalStr = found ? String(found.qty) : '1';
+        const found = list.find(x => getCartItemKey(x) === menuIdOrKey || x.menuId === menuIdOrKey);
+        if (!found) return;
+        const menu = menus.find(m => m.id === found.menuId);
+        unitPrice = getCartItemUnitPrice(found);
+        displayName = (menu ? menu.name : 'รายการ') + (found.optionLabel ? ` (${found.optionLabel})` : '');
+        qtyModalContext = { target, itemKey: getCartItemKey(found), menuId: found.menuId, mode, unitPrice };
+        qtyModalStr = String(found.qty);
         qtyModalFreshInput = false;
       } else {
+        const menu = menus.find(m => m.id === menuIdOrKey);
+        if (!menu) return;
+        unitPrice = Number(menu.price || 0);
+        displayName = menu.name;
+        qtyModalContext = { target, menuId: menuIdOrKey, mode, unitPrice };
         qtyModalStr = '1';
         qtyModalFreshInput = true;
       }
-      document.getElementById('qty-modal-menu-name').textContent = menu.name;
-      document.getElementById('qty-modal-menu-price').textContent = `฿${menu.price} / ที่`;
+      document.getElementById('qty-modal-menu-name').textContent = displayName;
+      document.getElementById('qty-modal-menu-price').textContent = `฿${unitPrice} / ที่`;
       updateQtyModalDisplay();
       document.getElementById('modal-qty').classList.remove('hidden');
     }
@@ -2444,10 +2412,10 @@
     }
 
     function updateQtyModalDisplay() {
-      const menu = menus.find(m => m.id === qtyModalContext?.menuId);
+      const unitP = Number(qtyModalContext?.unitPrice || 0);
       const qty = parseInt(qtyModalStr || '0', 10);
       document.getElementById('qty-modal-value').textContent = qty;
-      document.getElementById('qty-modal-subtotal').textContent = `รวม ฿${((menu ? menu.price : 0) * qty).toLocaleString()}`;
+      document.getElementById('qty-modal-subtotal').textContent = `รวม ฿${(unitP * qty).toLocaleString()}`;
     }
 
     function pressQtyDigit(d) {
@@ -2475,11 +2443,11 @@
         showToast('กรุณาระบุจำนวนอย่างน้อย 1 ที่');
         return;
       }
-      const { target, menuId, mode } = qtyModalContext;
+      const { target, menuId, itemKey, mode } = qtyModalContext;
       if (target === 'pos') {
         if (mode === 'add') addToPosCart(menuId, qty);
         else {
-          const item = posCart.find(x => x.menuId === menuId);
+          const item = posCart.find(x => getCartItemKey(x) === itemKey || x.menuId === menuId);
           if (item) item.qty = qty;
           renderPosCart();
         }
@@ -2488,7 +2456,7 @@
         if (table) {
           if (mode === 'add') addToTableCart(menuId, qty);
           else {
-            const item = table.items.find(x => x.menuId === menuId);
+            const item = table.items.find(x => getCartItemKey(x) === itemKey || x.menuId === menuId);
             if (item) item.qty = qty;
             saveAllState();
             renderTableCart();
@@ -2956,16 +2924,14 @@
       const labels = {
         price: 'กำลังกรอก: ราคาธรรมดา',
         special: 'กำลังกรอก: ราคาพิเศษ',
-        egg: 'กำลังกรอก: ราคาไข่ดาว',
         topping: 'กำลังกรอก: ราคาท็อปปิ้ง'
       };
       const lbl = document.getElementById('form-menu-active-field-label');
       if (lbl) lbl.textContent = labels[fieldName] || labels.price;
-      ['price', 'special', 'egg', 'topping'].forEach(k => {
+      ['price', 'special', 'topping'].forEach(k => {
         const mapId = {
           price: 'form-menu-price',
           special: 'form-menu-special-price',
-          egg: 'form-menu-egg-price',
           topping: 'form-menu-topping-price'
         };
         const el = document.getElementById(mapId[k]);
@@ -2983,7 +2949,6 @@
       const mapId = {
         price: 'form-menu-price',
         special: 'form-menu-special-price',
-        egg: 'form-menu-egg-price',
         topping: 'form-menu-topping-price'
       };
       return document.getElementById(mapId[activeMenuPriceField] || 'form-menu-price');
@@ -3041,10 +3006,9 @@
         document.getElementById('form-menu-category').value = orderedCats.includes(m.category) ? m.category : (orderedCats[0] || 'จานเดียว');
         document.getElementById('form-menu-price').value = String(m.price);
         formMenuImgData = m.img || '';
-        const hasPromo = Boolean(m.promoEnabled || Number(m.specialPrice || 0) > 0 || Number(m.eggPrice || 0) > 0 || (Array.isArray(m.toppings) && m.toppings.length > 0));
+        const hasPromo = Boolean(m.promoEnabled || Number(m.specialPrice || 0) > 0 || (Array.isArray(m.toppings) && m.toppings.length > 0));
         document.getElementById('form-menu-promo-enabled').checked = hasPromo;
         document.getElementById('form-menu-special-price').value = Number(m.specialPrice || 0) > 0 ? String(m.specialPrice) : '';
-        document.getElementById('form-menu-egg-price').value = Number(m.eggPrice || 0) > 0 ? String(m.eggPrice) : '';
         formMenuToppings = Array.isArray(m.toppings) ? m.toppings.map(t => ({ ...t })) : [];
       } else {
         document.getElementById('menu-form-title').textContent = 'เพิ่มเมนูอาหารใหม่';
@@ -3054,7 +3018,6 @@
         formMenuImgData = '';
         document.getElementById('form-menu-promo-enabled').checked = false;
         document.getElementById('form-menu-special-price').value = '';
-        document.getElementById('form-menu-egg-price').value = '';
         formMenuToppings = [];
       }
       document.getElementById('form-menu-topping-name').value = '';
@@ -3144,7 +3107,6 @@
       const price = parseInt(document.getElementById('form-menu-price').value || '0', 10);
       const promoEnabled = !!document.getElementById('form-menu-promo-enabled')?.checked;
       const specialPrice = promoEnabled ? parseInt(document.getElementById('form-menu-special-price').value || '0', 10) : 0;
-      const eggPrice = promoEnabled ? parseInt(document.getElementById('form-menu-egg-price').value || '0', 10) : 0;
       const toppings = promoEnabled ? formMenuToppings.map(t => ({ ...t })) : [];
 
       if (!name || price <= 0) {
@@ -3161,12 +3123,12 @@
           m.img = formMenuImgData;
           m.promoEnabled = promoEnabled;
           m.specialPrice = specialPrice;
-          m.eggPrice = eggPrice;
+          m.eggPrice = 0;
           m.toppings = toppings;
         }
       } else {
         const newId = generateNextMenuId();
-        menus.push({ id: newId, name, category, price, active: true, img: formMenuImgData, promoEnabled, specialPrice, eggPrice, toppings });
+        menus.push({ id: newId, name, category, price, active: true, img: formMenuImgData, promoEnabled, specialPrice, eggPrice: 0, toppings });
       }
 
       closeMenuFormModal();
