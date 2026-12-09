@@ -1174,7 +1174,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const APP_BUILD_VERSION = '20261209_06';
+    const APP_BUILD_VERSION = '20261209_07';
 
     (function enforceLatestBuildVersion() {
       try {
@@ -2477,6 +2477,22 @@
           updateHeaderMenuCount();
           showToast(m.active ? `เปิดขาย "${m.name}" แล้ว` : `ปิดขาย "${m.name}" ชั่วคราว`);
         }
+      } else if (action.type === 'moveMenuItem') {
+        const { index, delta } = action.payload || {};
+        const targetIdx = index + delta;
+        if (typeof index !== 'number' || index < 0 || index >= menus.length || targetIdx < 0 || targetIdx >= menus.length) {
+          return;
+        }
+        const temp = menus[index];
+        menus[index] = menus[targetIdx];
+        menus[targetIdx] = temp;
+        markLocalMenusWrite();
+        renderManageMenus();
+        renderPosMenuGrid();
+        renderTableMenuGrid();
+        saveAllState();
+        flushCloudStateNow();
+        showToast('จัดลำดับรายการอาหารเรียบร้อยแล้ว');
       } else if (action.type === 'deleteMenu') {
         const m = menus.find(x => x.id === action.payload);
         if (m) {
@@ -2790,17 +2806,27 @@
       showToast('เพิ่ม/บันทึกเมนูและส่งข้อมูลขึ้นชีตแล้ว');
     }
 
+    function markLocalMenusWrite() {
+      const ts = Date.now();
+      _lastLocalWriteTs = ts;
+      try { localStorage.setItem('pos_menus_write_ts_v10', String(ts)); } catch (e) {}
+    }
+
     function renderManageMenus() {
       const catFilter = document.getElementById('manage-menu-cat-filter')?.value || 'ทั้งหมด';
       const kw = (document.getElementById('manage-menu-search')?.value || '').trim().toLowerCase();
-      const filtered = menus.filter(m => (catFilter === 'ทั้งหมด' || m.category === catFilter) && m.name.toLowerCase().includes(kw));
+      const filtered = menus
+        .map((m, origIdx) => ({ menu: m, origIdx }))
+        .filter(({ menu: m }) => (catFilter === 'ทั้งหมด' || m.category === catFilter) && m.name.toLowerCase().includes(kw));
 
       const tbody = document.getElementById('manage-menu-tbody');
-      tbody.innerHTML = filtered.map(m => {
+      tbody.innerHTML = filtered.map(({ menu: m, origIdx }) => {
         const pastel = getPastelStyle(m.category);
         const thumbHTML = m.img
           ? `<img src="${m.img}" alt="${escapeHTML(m.name)}" class="w-10 h-10 rounded-xl object-cover mx-auto border border-slate-200">`
           : `<div class="w-10 h-10 rounded-xl border ${pastel} flex items-center justify-center font-bold text-xs mx-auto">${escapeHTML(m.name.substring(0, 2))}</div>`;
+        const isFirst = origIdx === 0;
+        const isLast = origIdx === menus.length - 1;
 
         return `
           <tr class="hover:bg-slate-50/80 transition ${m.active ? '' : 'opacity-60'}">
@@ -2817,7 +2843,9 @@
               </button>
             </td>
             <td class="py-2.5 px-3 text-center">
-              <div class="inline-flex items-center gap-1.5">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" ${isFirst ? 'disabled' : ''} onclick="requestPinAction('moveMenuItem', { index: ${origIdx}, delta: -1 })" title="เลื่อนขึ้น" class="w-7 h-7 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs disabled:opacity-35 active:bg-slate-100">&uarr;</button>
+                <button type="button" ${isLast ? 'disabled' : ''} onclick="requestPinAction('moveMenuItem', { index: ${origIdx}, delta: 1 })" title="เลื่อนลง" class="w-7 h-7 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs disabled:opacity-35 active:bg-slate-100">&darr;</button>
                 <button type="button" onclick="openMenuFormModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold active:bg-amber-100">แก้ไข</button>
                 <button type="button" onclick="requestPinAction('deleteMenu', '${m.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs font-bold active:bg-red-100">ลบ</button>
               </div>
