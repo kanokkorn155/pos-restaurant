@@ -346,7 +346,7 @@
     </section>
 
     <section id="page-manage" class="hidden">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-3">
         <button type="button" onclick="switchManageSubTab('menus')" id="subtab-btn-menus" class="py-2.5 px-3 rounded-2xl text-xs font-bold bg-slate-900 text-white shadow-2xs transition text-center">
           1. จัดการเมนู
         </button>
@@ -358,6 +358,9 @@
         </button>
         <button type="button" onclick="switchManageSubTab('expenses')" id="subtab-btn-expenses" class="py-2.5 px-3 rounded-2xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shadow-2xs transition text-center">
           4. รายการจ่าย &amp; สำรองข้อมูล
+        </button>
+        <button type="button" onclick="switchManageSubTab('bills')" id="subtab-btn-bills" class="py-2.5 px-3 rounded-2xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shadow-2xs transition text-center">
+          5. จัดการบิล
         </button>
       </div>
 
@@ -548,6 +551,62 @@
           </div>
         </div>
       </div>
+
+      <div id="manage-sub-bills" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-semibold text-slate-600">วันที่:</span>
+                <input type="date" id="manage-bills-date-start" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+              </div>
+              <span class="text-xs font-semibold text-slate-400">ถึงวันที่:</span>
+              <div class="flex items-center gap-1.5">
+                <input type="date" id="manage-bills-date-end" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+              </div>
+            </div>
+            <select id="manage-bills-type-filter" onchange="renderManageBillsTable()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none">
+              <option value="all" selected>ทั้งหมด (บิลขาย + รายจ่าย)</option>
+              <option value="sale">เฉพาะบิลขาย</option>
+              <option value="expense">เฉพาะรายจ่าย</option>
+            </select>
+            <button type="button" onclick="applyManageBillsFilter()" class="px-4 py-2 rounded-2xl bg-slate-900 active:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-2xs flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span>ค้นหา</span>
+            </button>
+            <button type="button" onclick="showAllManageBills()" class="px-3 py-2 rounded-2xl bg-slate-100 active:bg-slate-200 text-slate-700 text-xs font-bold">
+              ดูทุกวัน
+            </button>
+          </div>
+          <div id="manage-bills-summary-badges" class="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span id="manage-bills-sale-total" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">บิลขาย: ฿0</span>
+            <span id="manage-bills-expense-total" class="px-3 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-600">รายจ่าย: ฿0</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-slate-900">จัดการบิลขายและรายการรายจ่ายทั้งหมด</h2>
+            <span id="manage-bills-count-badge" class="text-xs font-semibold text-slate-500">0 รายการ</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-2.5 px-3 w-24">ประเภท</th>
+                  <th class="py-2.5 px-3 w-28">เลขที่ / รหัส</th>
+                  <th class="py-2.5 px-3 w-36">วันที่ / เวลา</th>
+                  <th class="py-2.5 px-3">รายละเอียด / รายการ</th>
+                  <th class="py-2.5 px-3 text-right w-32">ยอดเงิน</th>
+                  <th class="py-2.5 px-3 text-center w-36">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="manage-bills-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
     </section>
 
     <section id="page-expense" class="hidden space-y-3">
@@ -1115,7 +1174,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const APP_BUILD_VERSION = '20261209_03';
+    const APP_BUILD_VERSION = '20261209_05';
 
     (function enforceLatestBuildVersion() {
       try {
@@ -1433,6 +1492,7 @@
       renderManageTables();
       loadPrinterSettingsForm();
       renderManageExpensePresets();
+      renderManageBillsTable();
       renderExpenseHistory();
       renderSummaryPage();
     }
@@ -2312,7 +2372,7 @@
     }
 
     function switchManageSubTab(sub) {
-      ['menus', 'tables', 'printer', 'expenses'].forEach(s => {
+      ['menus', 'tables', 'printer', 'expenses', 'bills'].forEach(s => {
         document.getElementById('manage-sub-' + s).classList.add('hidden');
         const b = document.getElementById('subtab-btn-' + s);
         b.classList.remove('bg-slate-900', 'text-white');
@@ -2326,6 +2386,9 @@
       if (sub === 'expenses') {
         renderManageExpensePresets();
         updateStorageUsageDisplay();
+      } else if (sub === 'bills') {
+        initManageBillsDatesIfEmpty();
+        renderManageBillsTable();
       }
     }
 
@@ -2509,6 +2572,15 @@
             `ต้องการลบประวัติค่าใช้จ่าย "${e.title}" (฿${e.amount}) ใช่หรือไม่`
           );
         }
+      } else if (action.type === 'deleteSaleBill') {
+        const idx = Number(action.payload);
+        const b = salesHistory[idx];
+        if (b) {
+          openDeleteConfirmModal(
+            { type: 'saleBill', id: idx, name: b.billNo || 'บิลขาย' },
+            `ต้องการลบบิลขาย "${escapeHTML(b.billNo || '-')}" ยอด ฿${Number(b.total || 0).toLocaleString()} ใช่หรือไม่`
+          );
+        }
       }
     }
 
@@ -2561,14 +2633,27 @@
         showToast(`ลบ "${target.name}" เรียบร้อยแล้ว`);
       } else if (target.type === 'expensePreset') {
         expensePresets = expensePresets.filter(p => p.id !== target.id);
-        saveAllState();
+        markLocalPresetsWrite();
         renderManageExpensePresets();
+        saveAllState();
+        flushCloudStateNow();
         showToast(`ลบรายการ "${target.name}" แล้ว`);
       } else if (target.type === 'expenseRecord') {
         expenseHistory = expenseHistory.filter(e => e.id !== target.id);
         saveAllState();
         renderExpenseHistory();
+        renderManageBillsTable();
         showToast('ลบประวัติค่าใช้จ่ายเรียบร้อยแล้ว');
+      } else if (target.type === 'saleBill') {
+        const delIdx = Number(target.id);
+        if (!isNaN(delIdx) && delIdx >= 0 && delIdx < salesHistory.length) {
+          salesHistory.splice(delIdx, 1);
+          saveAllState();
+          renderSummaryPage();
+          renderMonthlySalesSummary();
+          renderManageBillsTable();
+          showToast('ลบบิลขายเรียบร้อยแล้ว');
+        }
       }
     }
 
@@ -3069,7 +3154,13 @@
       editingExpensePresetId = null;
     }
 
-    function saveExpensePreset() {
+    function markLocalPresetsWrite() {
+      const ts = Date.now();
+      _lastLocalWriteTs = ts;
+      try { localStorage.setItem('pos_presets_write_ts_v10', String(ts)); } catch (e) {}
+    }
+
+    async function saveExpensePreset() {
       const name = document.getElementById('preset-exp-name').value.trim();
       const category = document.getElementById('preset-exp-category').value;
       if (!name) {
@@ -3084,12 +3175,14 @@
         }
         showToast('แก้ไขรายการเรียบร้อยแล้ว');
       } else {
-        expensePresets.push({ id: 'EP' + Date.now(), name, category });
+        expensePresets.push({ id: 'EP' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, category });
         showToast('เพิ่มรายการเรียบร้อยแล้ว');
       }
-      saveAllState();
-      renderManageExpensePresets();
+      markLocalPresetsWrite();
       closeExpensePresetModal();
+      renderManageExpensePresets();
+      saveAllState();
+      await flushCloudStateNow();
     }
 
     function openAddExpenseModal() {
@@ -3817,8 +3910,14 @@
       }
 
       if (Array.isArray(d.QuickExpenses)) {
-        expensePresets = d.QuickExpenses;
-        changed = true;
+        const savedPresetWriteTs = parseInt(localStorage.getItem('pos_presets_write_ts_v10') || '0', 10);
+        const recentLocalPresetWrite = (Date.now() - Math.max(_lastLocalWriteTs, savedPresetWriteTs)) < 5000;
+        const remoteUpdatedAt = Number(d.updatedAt || 0);
+        const remoteIsOlder = remoteUpdatedAt > 0 && savedPresetWriteTs > 0 && remoteUpdatedAt < savedPresetWriteTs;
+        if (!(recentLocalPresetWrite && remoteIsOlder)) {
+          expensePresets = d.QuickExpenses;
+          changed = true;
+        }
       }
 
       if (remoteIsClearedSnapshot && changed) {
@@ -3840,6 +3939,161 @@
         } catch (e) {}
       }
       return changed;
+    }
+
+
+    let activeManageBillsStartDate = null;
+    let activeManageBillsEndDate = null;
+
+    function initManageBillsDatesIfEmpty() {
+      const startEl = document.getElementById('manage-bills-date-start');
+      const endEl = document.getElementById('manage-bills-date-end');
+      const today = getTodayStr();
+      if (activeManageBillsStartDate === null) activeManageBillsStartDate = today;
+      if (activeManageBillsEndDate === null) activeManageBillsEndDate = today;
+      if (startEl && !startEl.value) startEl.value = activeManageBillsStartDate || '';
+      if (endEl && !endEl.value) endEl.value = activeManageBillsEndDate || '';
+    }
+
+    function applyManageBillsFilter() {
+      const startEl = document.getElementById('manage-bills-date-start');
+      const endEl = document.getElementById('manage-bills-date-end');
+      const sVal = startEl ? startEl.value : '';
+      const eVal = endEl ? endEl.value : '';
+      if (sVal && eVal && sVal > eVal) {
+        if (endEl) endEl.value = sVal;
+        activeManageBillsStartDate = sVal;
+        activeManageBillsEndDate = sVal;
+      } else {
+        activeManageBillsStartDate = sVal || '';
+        activeManageBillsEndDate = eVal || '';
+      }
+      renderManageBillsTable();
+    }
+
+    function showAllManageBills() {
+      activeManageBillsStartDate = '';
+      activeManageBillsEndDate = '';
+      const startEl = document.getElementById('manage-bills-date-start');
+      const endEl = document.getElementById('manage-bills-date-end');
+      if (startEl) startEl.value = '';
+      if (endEl) endEl.value = '';
+      renderManageBillsTable();
+    }
+
+    function renderManageBillsTable() {
+      const tbody = document.getElementById('manage-bills-tbody');
+      if (!tbody) return;
+      initManageBillsDatesIfEmpty();
+
+      const typeFilter = document.getElementById('manage-bills-type-filter')?.value || 'all';
+      const startDate = activeManageBillsStartDate || '';
+      const endDate = activeManageBillsEndDate || '';
+      const today = getTodayStr();
+
+      const combined = [];
+
+      if (typeFilter === 'all' || typeFilter === 'sale') {
+        salesHistory.forEach((b, origIdx) => {
+          const bDate = b.date || today;
+          if (startDate && bDate < startDate) return;
+          if (endDate && bDate > endDate) return;
+          const itemsDesc = Array.isArray(b.items) && b.items.length
+            ? b.items.map(it => `${escapeHTML(it.name)} x${it.qty}`).join(', ')
+            : '-';
+          combined.push({
+            kind: 'sale',
+            code: b.billNo || '-',
+            date: bDate,
+            time: b.time || '',
+            source: b.source || 'หน้าร้าน POS',
+            detail: itemsDesc,
+            amount: Number(b.total || 0),
+            origIdx
+          });
+        });
+      }
+
+      if (typeFilter === 'all' || typeFilter === 'expense') {
+        expenseHistory.forEach((e) => {
+          const eDate = e.date || today;
+          if (startDate && eDate < startDate) return;
+          if (endDate && eDate > endDate) return;
+          combined.push({
+            kind: 'expense',
+            code: e.id || '-',
+            date: eDate,
+            time: e.time || '',
+            source: e.category || 'รายจ่าย',
+            detail: escapeHTML(e.title || 'รายการค่าใช้จ่าย'),
+            amount: Number(e.amount || 0),
+            expenseId: e.id
+          });
+        });
+      }
+
+      combined.sort((a, b) => {
+        const cmpDate = String(b.date || '').localeCompare(String(a.date || ''));
+        if (cmpDate !== 0) return cmpDate;
+        return String(b.time || '').localeCompare(String(a.time || ''));
+      });
+
+      const saleSum = combined.filter(x => x.kind === 'sale').reduce((s, x) => s + x.amount, 0);
+      const expSum = combined.filter(x => x.kind === 'expense').reduce((s, x) => s + x.amount, 0);
+
+      const saleBadge = document.getElementById('manage-bills-sale-total');
+      const expBadge = document.getElementById('manage-bills-expense-total');
+      const countBadge = document.getElementById('manage-bills-count-badge');
+      if (saleBadge) saleBadge.textContent = `บิลขาย: ฿${saleSum.toLocaleString()}`;
+      if (expBadge) expBadge.textContent = `รายจ่าย: ฿${expSum.toLocaleString()}`;
+      if (countBadge) countBadge.textContent = `${combined.length} รายการ`;
+
+      if (!combined.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">ไม่พบรายการบิลขายหรือรายจ่ายในช่วงวันที่เลือก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = combined.map(row => {
+        if (row.kind === 'sale') {
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2.5 px-3">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">บิลขาย</span>
+              </td>
+              <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHTML(row.code)}</td>
+              <td class="py-2.5 px-3 text-slate-500 text-xs">${escapeHTML(row.date)} | ${escapeHTML(row.time)}</td>
+              <td class="py-2.5 px-3 text-slate-700">
+                <div class="font-semibold text-xs text-slate-500">${escapeHTML(row.source)}</div>
+                <div class="text-xs text-slate-800">${row.detail}</div>
+              </td>
+              <td class="py-2.5 px-3 text-right font-bold text-emerald-600">+฿${row.amount.toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-center">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" onclick="viewPastBill(${row.origIdx})" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">ดูบิล</button>
+                  <button type="button" onclick="requestPinAction('deleteSaleBill', ${row.origIdx})" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold">ลบ</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-bold">รายจ่าย</span>
+            </td>
+            <td class="py-2.5 px-3 font-medium text-slate-500 text-xs">${escapeHTML(row.code)}</td>
+            <td class="py-2.5 px-3 text-slate-500 text-xs">${escapeHTML(row.date)} | ${escapeHTML(row.time)}</td>
+            <td class="py-2.5 px-3 text-slate-700">
+              <div class="font-semibold text-xs text-slate-500">${escapeHTML(row.source)}</div>
+              <div class="font-bold text-xs text-slate-800">${row.detail}</div>
+            </td>
+            <td class="py-2.5 px-3 text-right font-bold text-red-600">-฿${row.amount.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button type="button" onclick="requestPinAction('deleteExpenseRecord', '${escapeHTML(row.expenseId)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold">ลบ</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function rerenderAllActiveViewsQuietly() {
