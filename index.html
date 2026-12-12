@@ -1274,8 +1274,9 @@
         <button type="button" onclick="closeBillPreviewModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">X</button>
       </div>
       <div id="bill-preview-modal-body" class="receipt-paper mx-auto p-4 rounded-xl text-xs text-slate-800 w-full max-h-[65vh] overflow-y-auto mb-4"></div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-3 gap-2">
         <button type="button" onclick="printCurrentPreviewBill()" class="py-2.5 px-2 rounded-2xl bg-blue-600 text-white font-bold text-xs active:bg-blue-700">พิมพ์ผ่านระบบเครื่อง</button>
+        <button type="button" onclick="copyCurrentPreviewBillText()" class="py-2.5 px-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs active:bg-amber-100">คัดลอกบิล</button>
         <button type="button" onclick="closeBillPreviewModal()" class="py-2.5 px-2 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs active:bg-slate-200">ปิด</button>
       </div>
     </div>
@@ -1285,7 +1286,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const APP_BUILD_VERSION = '20261209_13';
+    const APP_BUILD_VERSION = '20261209_14';
 
     (function enforceLatestBuildVersion() {
       try {
@@ -2697,6 +2698,22 @@
     function closeBillPreviewModal() {
       const modalEl = document.getElementById('modal-bill-preview');
       if (modalEl) modalEl.classList.add('hidden');
+      const printArea = document.getElementById('print-area');
+      if (printArea) printArea.classList.add('hidden');
+    }
+
+    function copyCurrentPreviewBillText() {
+      if (!_lastPreviewBillObj) return;
+      const textToCopy = buildPlainEscPosText(_lastPreviewBillObj).trim();
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(textToCopy).then(() => {
+          showToast('คัดลอกข้อความใบเสร็จแล้ว');
+        }).catch(() => {
+          showToast('ไม่สามารถคัดลอกอัตโนมัติได้');
+        });
+      } else {
+        showToast('เบราว์เซอร์ไม่รองรับการคัดลอกอัตโนมัติ');
+      }
     }
 
     function printCurrentPreviewBill() {
@@ -2707,11 +2724,14 @@
         printArea.classList.remove('hidden');
       }
       try {
-        window.print();
-      } catch (e) {}
-      setTimeout(() => {
-        if (printArea) printArea.classList.add('hidden');
-      }, 800);
+        if (typeof window.print === 'function') {
+          window.print();
+        } else {
+          showToast('เครื่องนี้ไม่รองรับหน้าต่างพิมพ์โดยตรง');
+        }
+      } catch (e) {
+        showToast('เปิดหน้าต่างพิมพ์ไม่ได้บนเครื่องนี้');
+      }
     }
 
     function triggerHardwarePrint(billObj) {
@@ -2744,10 +2764,6 @@
           window.print();
         }
       } catch (e) {}
-
-      setTimeout(() => {
-        if (printArea) printArea.classList.add('hidden');
-      }, 800);
     }
 
     function confirmFinalCheckout(shouldPrint = false) {
