@@ -100,13 +100,18 @@
         margin: 0;
         size: auto;
       }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
       body > *:not(#print-area) {
         display: none !important;
       }
       #print-area {
         display: block !important;
         visibility: visible !important;
-        position: static !important;
+        position: relative !important;
         width: 100% !important;
         max-width: 80mm !important;
         margin: 0 auto !important;
@@ -1286,7 +1291,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const APP_BUILD_VERSION = '20261209_14';
+    const APP_BUILD_VERSION = '20261209_15';
 
     (function enforceLatestBuildVersion() {
       try {
@@ -2716,21 +2721,53 @@
       }
     }
 
+    function isStandaloneHomeScreenMode() {
+      try {
+        return (window.navigator && window.navigator.standalone === true) ||
+               (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function openPrintableReceiptTab(billObj) {
+      try {
+        const win = window.open('', '_blank');
+        if (!win) {
+          showToast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาตป๊อปอัป');
+          return false;
+        }
+        const docHtml = `<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ใบเสร็จ ${escapeHTML(billObj.billNo || '')}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;margin:0;padding:12px;background:#fff;color:#0f172a}.wrap{max-width:80mm;margin:0 auto}.btn-bar{display:flex;gap:8px;margin-bottom:12px}.btn{flex:1;padding:10px;border:0;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}.btn-print{background:#2563eb;color:#fff}.btn-close{background:#e2e8f0;color:#1e293b}@media print{.btn-bar{display:none!important}body{padding:0}}</style></head><body><div class="wrap"><div class="btn-bar"><button class="btn btn-print" onclick="window.print()">พิมพ์ใบเสร็จ</button><button class="btn btn-close" onclick="window.close()">ปิด</button></div>${buildReceiptHTML(billObj)}</div><script>setTimeout(function(){try{window.print();}catch(e){}},200);<\/script></body></html>`;
+        win.document.open();
+        win.document.write(docHtml);
+        win.document.close();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function printCurrentPreviewBill() {
       if (!_lastPreviewBillObj) return;
+      const billCopy = _lastPreviewBillObj;
+      closeBillPreviewModal();
       const printArea = document.getElementById('print-area');
       if (printArea) {
-        printArea.innerHTML = buildReceiptHTML(_lastPreviewBillObj);
+        printArea.innerHTML = buildReceiptHTML(billCopy);
         printArea.classList.remove('hidden');
+      }
+      if (isStandaloneHomeScreenMode()) {
+        openPrintableReceiptTab(billCopy);
+        return;
       }
       try {
         if (typeof window.print === 'function') {
           window.print();
         } else {
-          showToast('เครื่องนี้ไม่รองรับหน้าต่างพิมพ์โดยตรง');
+          openPrintableReceiptTab(billCopy);
         }
       } catch (e) {
-        showToast('เปิดหน้าต่างพิมพ์ไม่ได้บนเครื่องนี้');
+        openPrintableReceiptTab(billCopy);
       }
     }
 
