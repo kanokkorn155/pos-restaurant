@@ -96,15 +96,26 @@
     }
 
     @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
+      @page {
+        margin: 0;
+        size: auto;
+      }
+      body > *:not(#print-area) {
+        display: none !important;
+      }
       #print-area {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 80mm;
-        background: #fff;
-        padding: 4mm;
+        display: block !important;
+        visibility: visible !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 80mm !important;
+        margin: 0 auto !important;
+        padding: 4mm !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      #print-area * {
+        visibility: visible !important;
       }
     }
   </style>
@@ -1259,7 +1270,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const APP_BUILD_VERSION = '20261209_11';
+    const APP_BUILD_VERSION = '20261209_12';
 
     (function enforceLatestBuildVersion() {
       try {
@@ -2680,10 +2691,15 @@
         } catch (e) {}
       }
 
+      try {
+        window.print();
+      } catch (e) {
+        showToast('เบราว์เซอร์เครื่องนี้ไม่รองรับหน้าต่างพิมพ์โดยตรง');
+      }
+
       setTimeout(() => {
-        try { window.print(); } catch (e) {}
         printArea.classList.add('hidden');
-      }, 150);
+      }, 800);
     }
 
     function confirmFinalCheckout(shouldPrint = false) {
@@ -2705,11 +2721,13 @@
       }
 
       saveAllState();
-      closeCheckoutModal();
       if (shouldPrint) {
+        closeCheckoutModal();
         triggerHardwarePrint(confirmedBill);
+      } else {
+        closeCheckoutModal();
       }
-      showToast(shouldPrint ? 'บันทึกยอดขายและปริ้นบิลเรียบร้อยแล้ว' : 'บันทึกยอดขายเรียบร้อยแล้ว');
+      showToast(shouldPrint ? 'บันทึกยอดขายและส่งคำสั่งปริ้นบิลแล้ว' : 'บันทึกยอดขายเรียบร้อยแล้ว');
     }
 
     function switchManageSubTab(sub) {
