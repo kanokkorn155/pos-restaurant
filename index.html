@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>อิ่มจัง POS</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="อิ่มจัง POS">
+  <meta name="theme-color" content="#f97316">
+  <link id="app-favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlYTU4MGMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI0MiIgcj0iMTM4IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjE2Ii8+CiAgPHBhdGggZD0iTTEzOCAyNThoMjM2YzAgNjgtNTIgMTE4LTExOCAxMThzLTExOC01MC0xMTgtMTE4eiIgZmlsbD0iI2ZmZmZmZiIvPgogIDxwYXRoIGQ9Ik0xOTYgMTY4YzAtMjIgMjQtMjggMjQtNTBtMzYgNTBjMC0yMiAyNC0yOCAyNC01MG0zNiA1MGMwLTIyIDI0LTI4IDI0LTUwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDx0ZXh0IHg9IjI1NiIgeT0iNDQ2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSI2NCIgZm9udC13ZWlnaHQ9IjcwMCI+4Lit4Li04LmI4Lih4LiI4Lix4LiHPC90ZXh0Pgo8L3N2Zz4=">
+  <link id="app-apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlYTU4MGMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI0MiIgcj0iMTM4IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjE2Ii8+CiAgPHBhdGggZD0iTTEzOCAyNThoMjM2YzAgNjgtNTIgMTE4LTExOCAxMThzLTExOC01MC0xMTgtMTE4eiIgZmlsbD0iI2ZmZmZmZiIvPgogIDxwYXRoIGQ9Ik0xOTYgMTY4YzAtMjIgMjQtMjggMjQtNTBtMzYgNTBjMC0yMiAyNC0yOCAyNC01MG0zNiA1MGMwLTIyIDI0LTI4IDI0LTUwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDx0ZXh0IHg9IjI1NiIgeT0iNDQ2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSI2NCIgZm9udC13ZWlnaHQ9IjcwMCI+4Lit4Li04LmI4Lih4LiI4Lix4LiHPC90ZXh0Pgo8L3N2Zz4=">
+  <link id="app-manifest-link" rel="manifest" href="">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -425,14 +432,31 @@
             <h3 class="text-sm font-bold text-slate-900 mb-3">ตั้งค่าเครื่องพิมพ์ใบเสร็จ</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อรุ่น / IP เครื่องพิมพ์</label>
-                <input type="text" id="setting-printer-name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" placeholder="Xprinter XP-N160II (พร้อมพิมพ์)">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อรุ่นเครื่องพิมพ์</label>
+                <input type="text" id="setting-printer-name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" placeholder="VOZY G80 WiFi">
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">ขนาดกระดาษ</label>
                 <select id="setting-paper-size" onchange="updateReceiptPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">
-                  <option value="80mm">80mm</option>
+                  <option value="80mm" selected>80mm (VOZY G80)</option>
                   <option value="58mm">58mm</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">IP เครื่องพิมพ์ (วง Wi-Fi เดียวกับ iPad)</label>
+                <input type="text" id="setting-printer-ip" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" placeholder="เช่น 192.168.1.100">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Port (ค่าเริ่มต้น 9100)</label>
+                <input type="text" id="setting-printer-port" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" placeholder="9100">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">โหมดส่งพิมพ์บน iPad</label>
+                <select id="setting-print-mode" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">
+                  <option value="vozy_escpos" selected>VOZY G80 (ESC/POS + หน้าพิมพ์ iPad)</option>
+                  <option value="browser_only">พิมพ์ผ่านหน้าต่าง iPad อย่างเดียว</option>
                 </select>
               </div>
             </div>
@@ -1235,7 +1259,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const APP_BUILD_VERSION = '20261209_09';
+    const APP_BUILD_VERSION = '20261209_11';
 
     (function enforceLatestBuildVersion() {
       try {
@@ -1256,6 +1280,41 @@
       } catch (e) {}
     })();
     const FIREBASE_DB_URL = "https://aimjang-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    const DEFAULT_APP_ICON_URI = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlYTU4MGMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI0MiIgcj0iMTM4IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjE2Ii8+CiAgPHBhdGggZD0iTTEzOCAyNThoMjM2YzAgNjgtNTIgMTE4LTExOCAxMThzLTExOC01MC0xMTgtMTE4eiIgZmlsbD0iI2ZmZmZmZiIvPgogIDxwYXRoIGQ9Ik0xOTYgMTY4YzAtMjIgMjQtMjggMjQtNTBtMzYgNTBjMC0yMiAyNC0yOCAyNC01MG0zNiA1MGMwLTIyIDI0LTI4IDI0LTUwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDx0ZXh0IHg9IjI1NiIgeT0iNDQ2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSI2NCIgZm9udC13ZWlnaHQ9IjcwMCI+4Lit4Li04LmI4Lih4LiI4Lix4LiHPC90ZXh0Pgo8L3N2Zz4=";
+
+    function syncAppIconLinks() {
+      const iconHref = (settings && settings.logoImg) ? settings.logoImg : DEFAULT_APP_ICON_URI;
+      const appName = (settings && settings.billHeader && settings.billHeader.trim()) ? settings.billHeader.trim() : 'อิ่มจัง POS';
+      const appleLink = document.getElementById('app-apple-touch-icon');
+      const favLink = document.getElementById('app-favicon-link');
+      const manifestLink = document.getElementById('app-manifest-link');
+      const appleTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+
+      if (appleTitleMeta) appleTitleMeta.setAttribute('content', appName);
+      if (appleLink) appleLink.setAttribute('href', iconHref);
+      if (favLink) {
+        favLink.setAttribute('type', iconHref.startsWith('data:image/svg+xml') ? 'image/svg+xml' : 'image/jpeg');
+        favLink.setAttribute('href', iconHref);
+      }
+      if (manifestLink) {
+        const manifestObj = {
+          name: appName,
+          short_name: appName,
+          start_url: './',
+          display: 'standalone',
+          background_color: '#f3f5f8',
+          theme_color: '#f97316',
+          icons: [
+            { src: iconHref, sizes: '192x192', type: iconHref.startsWith('data:image/svg+xml') ? 'image/svg+xml' : 'image/jpeg' },
+            { src: iconHref, sizes: '512x512', type: iconHref.startsWith('data:image/svg+xml') ? 'image/svg+xml' : 'image/jpeg' }
+          ]
+        };
+        try {
+          manifestLink.setAttribute('href', 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj)));
+        } catch (e) {}
+      }
+    }
 
     function escapeHTML(str) {
       return String(str || '')
@@ -1298,7 +1357,10 @@
     const DEFAULT_TABLES = [];
 
     const DEFAULT_SETTINGS = {
-      printerName: '',
+      printerName: 'VOZY G80 WiFi',
+      printerIp: '',
+      printerPort: '9100',
+      printMode: 'vozy_escpos',
       paperSize: '80mm',
       autoConnect: true,
       logoImg: '',
@@ -2577,11 +2639,47 @@
       window._pendingBill = null;
     }
 
+    function buildPlainEscPosText(billObj) {
+      const lines = [];
+      lines.push(settings.billHeader || 'อิ่มจัง POS');
+      if (settings.billSub) lines.push(String(settings.billSub).replace(/\r?\n/g, ' | '));
+      lines.push(`บิล: ${billObj.billNo || '-'} | ${billObj.source || ''} | ${billObj.time || ''}`);
+      lines.push('----------------------------------------');
+      (billObj.items || []).forEach(it => {
+        const sub = Number(it.price || 0) * Number(it.qty || 1);
+        lines.push(`${it.name} x${it.qty} = ${sub} บาท`);
+      });
+      lines.push('----------------------------------------');
+      lines.push(`ยอดสุทธิ: ${Number(billObj.total || 0)} บาท`);
+      lines.push(`รับเงินสด: ${Number(billObj.cash || 0)} บาท`);
+      lines.push(`เงินทอน: ${Number(billObj.change || 0)} บาท`);
+      if (settings.billFooter) lines.push(String(settings.billFooter).replace(/\r?\n/g, ' '));
+      lines.push('\n\n');
+      return lines.join('\n');
+    }
+
     function triggerHardwarePrint(billObj) {
       const printArea = document.getElementById('print-area');
       if (!printArea) return;
       printArea.innerHTML = buildReceiptHTML(billObj);
       printArea.classList.remove('hidden');
+
+      const ip = (settings.printerIp || '').trim();
+      const port = (settings.printerPort || '9100').trim() || '9100';
+      const mode = settings.printMode || 'vozy_escpos';
+
+      if (mode === 'vozy_escpos' && ip) {
+        const plainPayload = buildPlainEscPosText(billObj);
+        try {
+          fetch(`http://${ip}:${port}/`, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: plainPayload
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
       setTimeout(() => {
         try { window.print(); } catch (e) {}
         printArea.classList.add('hidden');
@@ -3361,8 +3459,14 @@
     }
 
     function loadPrinterSettingsForm() {
-      document.getElementById('setting-printer-name').value = settings.printerName || '';
-      document.getElementById('setting-paper-size').value = settings.paperSize;
+      document.getElementById('setting-printer-name').value = settings.printerName || 'VOZY G80 WiFi';
+      document.getElementById('setting-paper-size').value = settings.paperSize || '80mm';
+      const ipEl = document.getElementById('setting-printer-ip');
+      const portEl = document.getElementById('setting-printer-port');
+      const modeEl = document.getElementById('setting-print-mode');
+      if (ipEl) ipEl.value = settings.printerIp || '';
+      if (portEl) portEl.value = settings.printerPort || '9100';
+      if (modeEl) modeEl.value = settings.printMode || 'vozy_escpos';
       document.getElementById('setting-auto-connect').checked = settings.autoConnect;
       document.getElementById('setting-bill-header').value = settings.billHeader;
       document.getElementById('setting-bill-sub').value = settings.billSub;
@@ -3430,8 +3534,14 @@
     }
 
     function savePrinterAndReceiptSettings() {
-      settings.printerName = document.getElementById('setting-printer-name').value.trim();
-      settings.paperSize = document.getElementById('setting-paper-size').value;
+      settings.printerName = document.getElementById('setting-printer-name').value.trim() || 'VOZY G80 WiFi';
+      settings.paperSize = document.getElementById('setting-paper-size').value || '80mm';
+      const ipEl = document.getElementById('setting-printer-ip');
+      const portEl = document.getElementById('setting-printer-port');
+      const modeEl = document.getElementById('setting-print-mode');
+      if (ipEl) settings.printerIp = ipEl.value.trim();
+      if (portEl) settings.printerPort = (portEl.value || '9100').trim();
+      if (modeEl) settings.printMode = modeEl.value || 'vozy_escpos';
       settings.autoConnect = document.getElementById('setting-auto-connect').checked;
       settings.billHeader = document.getElementById('setting-bill-header').value.trim() || 'อิ่มจัง POS';
       settings.billSub = document.getElementById('setting-bill-sub').value;
@@ -3440,7 +3550,7 @@
       saveAllState();
       applyHeaderBranding();
       updateReceiptPreview();
-      showToast('บันทึกการตั้งค่าเครื่องปริ้นและรูปแบบบิลเรียบร้อยแล้ว');
+      showToast('บันทึกการตั้งค่า VOZY G80 และรูปแบบบิลเรียบร้อยแล้ว');
     }
 
     function testPrintReceipt() {
@@ -3481,6 +3591,7 @@
       } else {
         logoBox.textContent = settings.billHeader.trim().substring(0, 2) || 'อิ';
       }
+      syncAppIconLinks();
     }
 
     function updateHeaderMenuCount() {
