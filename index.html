@@ -1291,7 +1291,7 @@
 
   <script>
     const PIN_CODE = '6346';
-    const APP_BUILD_VERSION = '20261209_15';
+    const APP_BUILD_VERSION = '20261213_17';
 
     (function enforceLatestBuildVersion() {
       try {
@@ -2747,6 +2747,33 @@
       }
     }
 
+    function hidePrintAreaAfterPrint() {
+      const printArea = document.getElementById('print-area');
+      if (printArea) {
+        printArea.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('afterprint', () => {
+      hidePrintAreaAfterPrint();
+    });
+
+    if (window.matchMedia) {
+      try {
+        const mqList = window.matchMedia('print');
+        const onMediaChange = (evt) => {
+          if (!evt.matches) {
+            hidePrintAreaAfterPrint();
+          }
+        };
+        if (typeof mqList.addEventListener === 'function') {
+          mqList.addEventListener('change', onMediaChange);
+        } else if (typeof mqList.addListener === 'function') {
+          mqList.addListener(onMediaChange);
+        }
+      } catch (e) {}
+    }
+
     function printCurrentPreviewBill() {
       if (!_lastPreviewBillObj) return;
       const billCopy = _lastPreviewBillObj;
@@ -2769,9 +2796,13 @@
       } catch (e) {
         openPrintableReceiptTab(billCopy);
       }
+      setTimeout(() => {
+        hidePrintAreaAfterPrint();
+      }, 1500);
     }
 
     function triggerHardwarePrint(billObj) {
+      _lastPreviewBillObj = billObj;
       const printArea = document.getElementById('print-area');
       if (printArea) {
         printArea.innerHTML = buildReceiptHTML(billObj);
@@ -2794,13 +2825,27 @@
         } catch (e) {}
       }
 
-      openBillPreviewModal(billObj);
+      if (isStandaloneHomeScreenMode()) {
+        openPrintableReceiptTab(billObj);
+        setTimeout(() => {
+          hidePrintAreaAfterPrint();
+        }, 1200);
+        return;
+      }
 
       try {
         if (typeof window.print === 'function') {
           window.print();
+        } else {
+          openPrintableReceiptTab(billObj);
         }
-      } catch (e) {}
+      } catch (e) {
+        openPrintableReceiptTab(billObj);
+      }
+
+      setTimeout(() => {
+        hidePrintAreaAfterPrint();
+      }, 1500);
     }
 
     function confirmFinalCheckout(shouldPrint = false) {
