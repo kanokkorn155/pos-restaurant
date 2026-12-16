@@ -1303,7 +1303,7 @@
 
  <script>
  const PIN_CODE = '6346';
- const APP_BUILD_VERSION = '20261216_20';
+ const APP_BUILD_VERSION = '20261216_22';
 
  (function enforceLatestBuildVersion() {
  try {
@@ -2870,33 +2870,308 @@
  return /Android/i.test(navigator.userAgent || '');
  }
 
- function encodeTis620EscPosBase64(str) {
- const bytes = [];
- // ESC @ (Initialize printer) + ESC t 21 (Select Thai CP874/TIS-620 character code table)
- bytes.push(0x1B, 0x40, 0x1B, 0x74, 0x15);
- for (let i = 0; i < str.length; i++) {
- const code = str.charCodeAt(i);
- if (code <= 0x7F) {
- bytes.push(code);
- } else if (code >= 0x0E01 && code <= 0x0E5B) {
- bytes.push(code - 0x0E00 + 0xA0);
+ function wrapCanvasTextLines(ctx, text, maxWidth) {
+ const words = String(text || '').split(' ');
+ const lines = [];
+ let current = '';
+ for (let i = 0; i < words.length; i++) {
+ const test = current ? current + ' ' + words[i] : words[i];
+ if (ctx.measureText(test).width <= maxWidth) {
+ current = test;
  } else {
- bytes.push(0x3F);
+ if (current) lines.push(current);
+ if (ctx.measureText(words[i]).width > maxWidth) {
+ let chunk = '';
+ for (const ch of words[i]) {
+ if (ctx.measureText(chunk + ch).width <= maxWidth) {
+ chunk += ch;
+ } else {
+ if (chunk) lines.push(chunk);
+ chunk = ch;
  }
  }
- // Feed lines & Full Cut (GS V 66 0)
- bytes.push(0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x42, 0x00);
+ current = chunk;
+ } else {
+ current = words[i];
+ }
+ }
+ }
+ if (current) lines.push(current);
+ return lines;
+ }
+
+ function loadCanvasImageSync(src) {
+ return new Promise((resolve) => {
+ if (!src) {
+ resolve(null);
+ return;
+ }
+ const img = new Image();
+ img.crossOrigin = 'anonymous';
+ img.onload = () => resolve(img);
+ img.onerror = () => resolve(null);
+ img.src = src;
+ });
+ }
+
+ async function renderReceiptToEscPosRasterBase64(billObj) {
+ const width = 576; // 80mm at 203dpi (72 bytes per row)
+ const padX = 16;
+ const contentW = width - padX * 2;
+ const canvas = document.createElement('canvas');
+ canvas.width = width;
+ canvas.height = 1800;
+ const ctx = canvas.getContext('2d');
+
+ const logoImg = await loadCanvasImageSync(settings.logoImg);
+ const footerImgList = [];
+ if (Array.isArray(settings.footerImages) && settings.footerImages.length) {
+ for (const src of settings.footerImages) {
+ const fImg = await loadCanvasImageSync(src);
+ if (fImg) footerImgList.push(fImg);
+ }
+ }
+
+ // First pass: calculate exact total height
+ let y = 20;
+ if (logoImg) {
+ y += 110 + 10;
+ }
+ const headerTitle = (settings.billHeader || 'อิ่มจัง POS').trim();
+ const subLinesRaw = String(settings.billSub || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+ const footerLinesRaw = String(settings.billFooter || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+ ctx.font = 'bold 34px "Prompt", sans-serif';
+ const titleLines = wrapCanvasTextLines(ctx, headerTitle, contentW);
+ y += titleLines.length * 42 + 6;
+
+ ctx.font = '22px "Prompt", sans-serif';
+ subLinesRaw.forEach(line => {
+ const wrapped = wrapCanvasTextLines(ctx, line, contentW);
+ y += wrapped.length * 30;
+ });
+ y += 18; // dashed line
+
+ // Bill meta
+ y += 34;
+ y += 18; // dashed line
+
+ // Items
+ ctx.font = '24px "Prompt", sans-serif';
+ const itemRows = [];
+ (billObj.items || []).forEach(it => {
+ const qty = Number(it.qty || 1);
+ const price = Number(it.price || 0);
+ const subStr = '฿' + (price * qty).toLocaleString();
+ const rightW = ctx.measureText(subStr).width + 16;
+ const leftLines = wrapCanvasTextLines(ctx, `${it.name} x${qty}`, contentW - rightW);
+ itemRows.push({ leftLines, subStr });
+ y += leftLines.length * 34 + 6;
+ });
+ y += 18; // dashed line
+
+ // Totals
+ y += 44; // Net total
+ y += 34; // Cash
+ y += 36; // Change
+ y += 18; // dashed line
+
+ // Footer text
+ ctx.font = '22px "Prompt", sans-serif';
+ footerLinesRaw.forEach(line => {
+ const wrapped = wrapCanvasTextLines(ctx, line, contentW);
+ y += wrapped.length * 30;
+ });
+
+ // Footer QR / images
+ footerImgList.forEach(() => {
+ y += 220 + 14;
+ });
+
+ y += 36; // bottom margin
+
+ const finalHeight = Math.max(200, Math.ceil(y));
+ canvas.height = finalHeight;
+
+ // Second pass: draw crisp black on pure white background
+ ctx.fillStyle = '#FFFFFF';
+ ctx.fillRect(0, 0, width, finalHeight);
+ ctx.fillStyle = '#000000';
+ ctx.textBaseline = 'top';
+
+ let cy = 20;
+ if (logoImg) {
+ const ratio = Math.min(110 / logoImg.width, 110 / logoImg.height);
+ const dw = Math.round(logoImg.width * ratio);
+ const dh = Math.round(logoImg.height * ratio);
+ ctx.drawImage(logoImg, Math.round((width - dw) / 2), cy, dw, dh);
+ cy += dh + 10;
+ }
+
+ ctx.textAlign = 'center';
+ ctx.font = 'bold 34px "Prompt", sans-serif';
+ titleLines.forEach(l => {
+ ctx.fillText(l, width / 2, cy);
+ cy += 42;
+ });
+ cy += 6;
+
+ ctx.font = '22px "Prompt", sans-serif';
+ subLinesRaw.forEach(line => {
+ wrapCanvasTextLines(ctx, line, contentW).forEach(l => {
+ ctx.fillText(l, width / 2, cy);
+ cy += 30;
+ });
+ });
+
+ const drawDashed = (py) => {
+ ctx.save();
+ ctx.strokeStyle = '#000000';
+ ctx.lineWidth = 2;
+ ctx.setLineDash([8, 6]);
+ ctx.beginPath();
+ ctx.moveTo(padX, py);
+ ctx.lineTo(width - padX, py);
+ ctx.stroke();
+ ctx.restore();
+ };
+
+ cy += 6;
+ drawDashed(cy);
+ cy += 12;
+
+ // Meta row
+ ctx.textAlign = 'left';
+ ctx.font = '22px "Prompt", sans-serif';
+ ctx.fillText(`เลขที่: ${billObj.billNo || '-'}`, padX, cy);
+ ctx.textAlign = 'right';
+ ctx.fillText(`${billObj.source || ''} | ${billObj.time || ''}`, width - padX, cy);
+ cy += 34;
+
+ drawDashed(cy);
+ cy += 12;
+
+ // Item rows
+ ctx.font = '24px "Prompt", sans-serif';
+ itemRows.forEach(row => {
+ row.leftLines.forEach((l, idx) => {
+ ctx.textAlign = 'left';
+ ctx.fillText(l, padX, cy);
+ if (idx === 0) {
+ ctx.textAlign = 'right';
+ ctx.fillText(row.subStr, width - padX, cy);
+ }
+ cy += 34;
+ });
+ cy += 6;
+ });
+
+ drawDashed(cy);
+ cy += 12;
+
+ // Totals
+ ctx.font = 'bold 30px "Prompt", sans-serif';
+ ctx.textAlign = 'left';
+ ctx.fillText('ยอดสุทธิ', padX, cy);
+ ctx.textAlign = 'right';
+ ctx.fillText(`฿${Number(billObj.total || 0).toLocaleString()}`, width - padX, cy);
+ cy += 44;
+
+ ctx.font = '24px "Prompt", sans-serif';
+ ctx.textAlign = 'left';
+ ctx.fillText('รับเงินสด', padX, cy);
+ ctx.textAlign = 'right';
+ ctx.fillText(`฿${Number(billObj.cash || 0).toLocaleString()}`, width - padX, cy);
+ cy += 34;
+
+ ctx.font = 'bold 24px "Prompt", sans-serif';
+ ctx.textAlign = 'left';
+ ctx.fillText('เงินทอน', padX, cy);
+ ctx.textAlign = 'right';
+ ctx.fillText(`฿${Number(billObj.change || 0).toLocaleString()}`, width - padX, cy);
+ cy += 36;
+
+ drawDashed(cy);
+ cy += 14;
+
+ // Footer text
+ ctx.textAlign = 'center';
+ ctx.font = '22px "Prompt", sans-serif';
+ footerLinesRaw.forEach(line => {
+ wrapCanvasTextLines(ctx, line, contentW).forEach(l => {
+ ctx.fillText(l, width / 2, cy);
+ cy += 30;
+ });
+ });
+
+ // Footer images (QR codes)
+ footerImgList.forEach(fImg => {
+ cy += 10;
+ const ratio = Math.min(210 / fImg.width, 210 / fImg.height);
+ const dw = Math.round(fImg.width * ratio);
+ const dh = Math.round(fImg.height * ratio);
+ ctx.drawImage(fImg, Math.round((width - dw) / 2), cy, dw, dh);
+ cy += dh + 6;
+ });
+
+ // Convert RGBA pixels to 1-bit monochrome ESC/POS GS v 0 raster command
+ const imgData = ctx.getImageData(0, 0, width, finalHeight).data;
+ const widthBytes = width >> 3; // 72 bytes
+ const totalRasterBytes = widthBytes * finalHeight;
+ const out = new Uint8Array(2 + 8 + totalRasterBytes + 8);
+ let offset = 0;
+
+ // ESC @ (Initialize printer)
+ out[offset++] = 0x1B;
+ out[offset++] = 0x40;
+
+ // GS v 0 m xL xH yL yH (Raster bit image)
+ out[offset++] = 0x1D;
+ out[offset++] = 0x76;
+ out[offset++] = 0x30;
+ out[offset++] = 0x00; // Normal mode
+ out[offset++] = widthBytes & 0xFF;
+ out[offset++] = (widthBytes >> 8) & 0xFF;
+ out[offset++] = finalHeight & 0xFF;
+ out[offset++] = (finalHeight >> 8) & 0xFF;
+
+ for (let row = 0; row < finalHeight; row++) {
+ const rowPixelBase = row * width * 4;
+ for (let bx = 0; bx < widthBytes; bx++) {
+ let byteVal = 0;
+ const colPixelBase = rowPixelBase + (bx * 8 * 4);
+ for (let bit = 0; bit < 8; bit++) {
+ const pIdx = colPixelBase + bit * 4;
+ const lum = (imgData[pIdx] * 0.299) + (imgData[pIdx + 1] * 0.587) + (imgData[pIdx + 2] * 0.114);
+ if (lum < 165) {
+ byteVal |= (0x80 >> bit);
+ }
+ }
+ out[offset++] = byteVal;
+ }
+ }
+
+ // Feed 4 lines & Full Cut (GS V 66 0)
+ out[offset++] = 0x0A;
+ out[offset++] = 0x0A;
+ out[offset++] = 0x0A;
+ out[offset++] = 0x0A;
+ out[offset++] = 0x1D;
+ out[offset++] = 0x56;
+ out[offset++] = 0x42;
+ out[offset++] = 0x00;
+
  let bin = '';
- for (let i = 0; i < bytes.length; i++) {
- bin += String.fromCharCode(bytes[i]);
+ const chunkSize = 8192;
+ for (let i = 0; i < out.length; i += chunkSize) {
+ bin += String.fromCharCode.apply(null, out.subarray(i, i + chunkSize));
  }
  return btoa(bin);
  }
 
- function sendBillToRawBTAndroid(billObj) {
- const plainText = buildPlainEscPosText(billObj);
- const base64Data = encodeTis620EscPosBase64(plainText);
- window.location.href = 'rawbt:base64,' + base64Data;
+ async function sendBillToRawBTAndroid(billObj) {
+ const base64Raster = await renderReceiptToEscPosRasterBase64(billObj);
+ window.location.href = 'rawbt:base64,' + base64Raster;
  }
 
  function triggerHardwarePrint(billObj) {
