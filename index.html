@@ -1303,7 +1303,7 @@
 
  <script>
  const PIN_CODE = '6346';
- const APP_BUILD_VERSION = '20261216_19';
+ const APP_BUILD_VERSION = '20261216_20';
 
  (function enforceLatestBuildVersion() {
  try {
@@ -2870,8 +2870,22 @@
  return /Android/i.test(navigator.userAgent || '');
  }
 
- function encodeUtf8ToBase64(str) {
- const bytes = new TextEncoder().encode(str);
+ function encodeTis620EscPosBase64(str) {
+ const bytes = [];
+ // ESC @ (Initialize printer) + ESC t 21 (Select Thai CP874/TIS-620 character code table)
+ bytes.push(0x1B, 0x40, 0x1B, 0x74, 0x15);
+ for (let i = 0; i < str.length; i++) {
+ const code = str.charCodeAt(i);
+ if (code <= 0x7F) {
+ bytes.push(code);
+ } else if (code >= 0x0E01 && code <= 0x0E5B) {
+ bytes.push(code - 0x0E00 + 0xA0);
+ } else {
+ bytes.push(0x3F);
+ }
+ }
+ // Feed lines & Full Cut (GS V 66 0)
+ bytes.push(0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x42, 0x00);
  let bin = '';
  for (let i = 0; i < bytes.length; i++) {
  bin += String.fromCharCode(bytes[i]);
@@ -2881,7 +2895,7 @@
 
  function sendBillToRawBTAndroid(billObj) {
  const plainText = buildPlainEscPosText(billObj);
- const base64Data = encodeUtf8ToBase64(plainText);
+ const base64Data = encodeTis620EscPosBase64(plainText);
  window.location.href = 'rawbt:base64,' + base64Data;
  }
 
