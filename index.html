@@ -1385,7 +1385,7 @@
  
  <script>
  const PIN_CODE = '6346';
- const APP_BUILD_VERSION = '20261230_26';
+ const APP_BUILD_VERSION = '20261230_27';
  
  (function enforceLatestBuildVersion() {
  try {
@@ -2971,22 +2971,85 @@
  try { localStorage.setItem('pos_settings_v10', JSON.stringify(settings)); } catch (e) {}
  }
 
- function buildQrSlipPrintHTML(billObj) {
+ function buildQrOnlyPrintHTML(billObj) {
  const dynPayload = buildDynamicEmvQrPayload(billObj.total);
  const encoded = encodeURIComponent(dynPayload || '');
+ const amtText = `฿${Number(billObj.total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
  const qrImgHtml = dynPayload
- ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encoded}" alt="QR Slip" class="w-48 h-48 object-contain mx-auto my-2">`
+ ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=${encoded}" alt="QR" style="display:block;width:58mm;height:58mm;margin:4mm auto 0 auto;object-fit:contain;">`
  : '';
  return `
- <div class="text-center py-2">
- <div class="font-bold text-base">${escapeHTML(settings.billHeader || 'อิ่มจัง POS')}</div>
- <div class="text-xs text-slate-600 mt-0.5">สแกนจ่ายเงิน (LINE Pay QR BOX • หลังสวน)</div>
- <div class="text-xs text-slate-500 mt-1">บิล: ${escapeHTML(billObj.billNo)} | ${escapeHTML(billObj.source)}</div>
- <div class="text-2xl font-bold my-2">฿${Number(billObj.total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+ <div style="text-align:center;padding:4mm 0;background:#fff;color:#000;">
+ <div style="font-size:24px;font-weight:700;line-height:1.2;">${escapeHTML(amtText)}</div>
  ${qrImgHtml}
- <div class="text-[11px] text-slate-500">อ้างอิง: LPM20000083318884000</div>
  </div>
  `;
+ }
+
+ function openQrOnlyPrintTab(billObj) {
+ try {
+ const win = window.open('', '_blank');
+ if (!win) {
+ showToast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาตป๊อปอัป');
+ return false;
+ }
+ const docHtml = `<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>QR</title><style>@page{size:80mm auto;margin:0mm}body{margin:0;padding:8px;background:#fff;color:#000;font-family:-apple-system,BlinkMacSystemFont,sans-serif}.wrap{width:72mm;max-width:72mm;margin:0 auto}.btn-bar{display:flex;gap:8px;margin-bottom:10px}.btn{flex:1;padding:10px;border:0;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}.btn-print{background:#111827;color:#fff}.btn-close{background:#e2e8f0;color:#1e293b}@media print{.btn-bar{display:none!important}html,body{width:80mm!important;padding:0!important;margin:0!important}}</style></head><body><div class="wrap"><div class="btn-bar"><button class="btn btn-print" onclick="window.print()">พิมพ์ QR</button><button class="btn btn-close" onclick="window.close()">ปิด</button></div>${buildQrOnlyPrintHTML(billObj)}</div><script>setTimeout(function(){try{window.print();}catch(e){}},200);<\/script></body></html>`;
+ win.document.open();
+ win.document.write(docHtml);
+ win.document.close();
+ return true;
+ } catch (e) {
+ return false;
+ }
+ }
+
+
+ async function renderQrOnlyEscPosBase64(billObj) {
+ const dynPayload = buildDynamicEmvQrPayload(billObj.total);
+ if (!dynPayload) return '';
+ const width = 576;
+ const qrSize = 360;
+ const canvas = document.createElement('canvas');
+ canvas.width = width;
+ canvas.height = 480;
+ const ctx = canvas.getContext('2d');
+ ctx.fillStyle = '#FFFFFF';
+ ctx.fillRect(0, 0, width, canvas.height);
+ ctx.fillStyle = '#000000';
+ ctx.textAlign = 'center';
+ ctx.textBaseline = 'top';
+ ctx.font = 'bold 48px "Prompt", sans-serif';
+ ctx.fillText(`฿${Number(billObj.total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, width / 2, 20);
+ const qrImg = await loadCanvasImageSync(`https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(dynPayload)}`);
+ if (qrImg) {
+ ctx.drawImage(qrImg, Math.round((width - qrSize) / 2), 92, qrSize, qrSize);
+ }
+ const imgData = ctx.getImageData(0, 0, width, canvas.height).data;
+ const widthBytes = width >> 3;
+ const out = new Uint8Array(2 + 8 + widthBytes * canvas.height + 8);
+ let offset = 0;
+ out[offset++] = 0x1B; out[offset++] = 0x40;
+ out[offset++] = 0x1D; out[offset++] = 0x76; out[offset++] = 0x30; out[offset++] = 0x00;
+ out[offset++] = widthBytes & 0xFF; out[offset++] = (widthBytes >> 8) & 0xFF;
+ out[offset++] = canvas.height & 0xFF; out[offset++] = (canvas.height >> 8) & 0xFF;
+ for (let row = 0; row < canvas.height; row++) {
+ for (let bx = 0; bx < widthBytes; bx++) {
+ let byteVal = 0;
+ for (let bit = 0; bit < 8; bit++) {
+ const pIdx = (row * width + bx * 8 + bit) * 4;
+ const lum = imgData[pIdx] * 0.299 + imgData[pIdx + 1] * 0.587 + imgData[pIdx + 2] * 0.114;
+ if (lum < 165) byteVal |= (0x80 >> bit);
+ }
+ out[offset++] = byteVal;
+ }
+ }
+ out[offset++] = 0x0A; out[offset++] = 0x0A; out[offset++] = 0x0A; out[offset++] = 0x0A;
+ out[offset++] = 0x1D; out[offset++] = 0x56; out[offset++] = 0x42; out[offset++] = 0x00;
+ let bin = '';
+ for (let i = 0; i < out.length; i += 8192) {
+ bin += String.fromCharCode.apply(null, out.subarray(i, i + 8192));
+ }
+ return btoa(bin);
  }
 
  function printCurrentTransferQr() {
@@ -2994,19 +3057,28 @@
  const billCopy = window._pendingBill;
  const printArea = document.getElementById('print-area');
  if (printArea) {
- printArea.innerHTML = buildQrSlipPrintHTML(billCopy);
+ printArea.innerHTML = buildQrOnlyPrintHTML(billCopy);
  printArea.classList.remove('hidden');
  }
+ if (isAndroidDevice()) {
+ renderQrOnlyEscPosBase64(billCopy).then(b64 => {
+ if (b64) window.location.href = 'rawbt:base64,' + b64;
+ }).catch(() => {});
+ return;
+ }
  if (isStandaloneHomeScreenMode()) {
- openPrintableReceiptTab({ ...billCopy, items: [{ name: 'สแกน QR ชำระเงิน', qty: 1, price: billCopy.total }] });
+ openQrOnlyPrintTab(billCopy);
  setTimeout(() => hidePrintAreaAfterPrint(), 1200);
  return;
  }
  try {
  if (typeof window.print === 'function') window.print();
- } catch (e) {}
+ else openQrOnlyPrintTab(billCopy);
+ } catch (e) {
+ openQrOnlyPrintTab(billCopy);
+ }
  setTimeout(() => hidePrintAreaAfterPrint(), 1500);
- showToast('ส่งคำสั่งปริ้น QR ให้ลูกค้าสแกนแล้ว');
+ showToast('ส่งคำสั่งปริ้นเฉพาะ QR ระบุยอดแล้ว');
  }
 
  async function checkTransferStatusOnce() {
