@@ -13,6 +13,7 @@
  <link id="app-manifest-link" rel="manifest" href="">
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
  <style>
  * {
@@ -217,20 +218,7 @@
  <span class="text-xs font-bold text-slate-700">ยอดรวมสุทธิ</span>
  <span id="pos-total-amount" class="text-2xl font-bold text-orange-500">฿0</span>
  </div>
- 
- <div class="mb-2">
- <div class="text-[11px] font-bold text-slate-600 mb-1">ช่องทางชำระเงิน</div>
- <div class="grid grid-cols-2 gap-2">
- <button type="button" id="pos-pay-btn-cash" onclick="setPosPaymentMethod('cash')" class="py-2 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition">
- <span>💵 เงินสด</span>
- </button>
- <button type="button" id="pos-pay-btn-transfer" onclick="setPosPaymentMethod('transfer')" class="py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition">
- <span>📱 โอนเงิน / QR</span>
- </button>
- </div>
- </div>
-
- <div id="pos-cash-input-area">
+<div id="pos-cash-input-area">
  <div class="grid grid-cols-2 gap-2 mb-2">
  <div class="bg-slate-50 border-2 border-slate-300 rounded-xl px-2.5 py-1.5">
  <div class="text-[10px] text-slate-500 font-semibold">รับเงินสด (บาท)</div>
@@ -266,15 +254,7 @@
  <button type="button" onclick="addPosCash(1000)" class="py-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 font-bold text-xs active:bg-orange-100">+1000</button>
  </div>
  </div>
-
- <div id="pos-transfer-info-area" class="hidden mb-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
- <div class="text-xs font-bold text-blue-800">รับชำระผ่านการโอนเงิน / สแกน QR</div>
- <div class="text-[11px] text-blue-600 mt-0.5">ยอดโอนพอดีตามยอดรวมสุทธิ (ไม่ต้องทอนเงิน)</div>
- <div id="pos-transfer-qr-box" class="mt-2 flex justify-center"></div>
- </div>
- 
- 
- <div id="pos-cash-warning" class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold text-center">
+<div id="pos-cash-warning" class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold text-center">
  กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿0)
  </div>
  
@@ -345,20 +325,7 @@
  <span class="text-xs font-bold text-slate-700">ยอดรวมสุทธิ</span>
  <span id="table-total-amount" class="text-2xl font-bold text-orange-500">฿0</span>
  </div>
- 
- <div class="mb-2">
- <div class="text-[11px] font-bold text-slate-600 mb-1">ช่องทางชำระเงิน</div>
- <div class="grid grid-cols-2 gap-2">
- <button type="button" id="table-pay-btn-cash" onclick="setTablePaymentMethod('cash')" class="py-2 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition">
- <span>💵 เงินสด</span>
- </button>
- <button type="button" id="table-pay-btn-transfer" onclick="setTablePaymentMethod('transfer')" class="py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition">
- <span>📱 โอนเงิน / QR</span>
- </button>
- </div>
- </div>
-
- <div id="table-cash-input-area">
+<div id="table-cash-input-area">
  <div class="grid grid-cols-2 gap-2 mb-2">
  <div class="bg-slate-50 border-2 border-slate-300 rounded-xl px-2.5 py-1.5">
  <div class="text-[10px] text-slate-500 font-semibold">รับเงินสด (บาท)</div>
@@ -394,14 +361,7 @@
  <button type="button" onclick="addTableCash(1000)" class="py-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 font-bold text-xs active:bg-orange-100">+1000</button>
  </div>
  </div>
-
- <div id="table-transfer-info-area" class="hidden mb-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
- <div class="text-xs font-bold text-blue-800">รับชำระผ่านการโอนเงิน / สแกน QR</div>
- <div class="text-[11px] text-blue-600 mt-0.5">ยอดโอนพอดีตามยอดรวมสุทธิ (ไม่ต้องทอนเงิน)</div>
- <div id="table-transfer-qr-box" class="mt-2 flex justify-center"></div>
- </div>
- 
- <div id="table-cash-warning" class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold text-center">
+<div id="table-cash-warning" class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold text-center">
  กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿0)
  </div>
  
@@ -588,6 +548,22 @@
  <label class="block text-xs font-semibold text-slate-600 mb-1">ข้อความท้ายบิล (คำขอบคุณ / Wi-Fi)</label>
  <textarea id="setting-bill-footer" rows="2" oninput="updateReceiptPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm"></textarea>
  </div>
+ <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-2">
+ <div class="flex items-center justify-between">
+ <label class="block text-xs font-bold text-blue-900">QR รับโอนระบุยอดเงินอัตโนมัติ (LINE Pay QR BOX / พร้อมเพย์)</label>
+ <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">เปิดใช้งานแล้ว</span>
+ </div>
+ <p class="text-[11px] text-blue-700 leading-snug">ระบบจะสร้าง QR พร้อมฝังยอดเงินตามบิลให้อัตโนมัติ (เช่น ยอด ฿200 ลูกค้าสแกนแล้วขึ้นยอด 200.00 บาทเข้าบัญชีร้านทันที)</p>
+ <div>
+ <label class="block text-[11px] font-semibold text-slate-600 mb-1">รหัสต้นแบบ QR ของร้าน (EMVCo Payload)</label>
+ <input type="text" id="setting-dynamic-qr-payload" class="w-full px-3 py-1.5 rounded-xl border border-blue-200 bg-white text-[11px] font-mono text-slate-700" placeholder="วางรหัส QR หรือปล่อยค่าเริ่มต้นของร้าน">
+ </div>
+ <div>
+ <label class="block text-[11px] font-semibold text-slate-600 mb-1">ลิงก์ตรวจสอบยอดโอน (Webhook / API JSON — ถ้ามี)</label>
+ <input type="text" id="setting-transfer-webhook-url" class="w-full px-3 py-1.5 rounded-xl border border-blue-200 bg-white text-[11px] font-mono text-slate-700" placeholder="เช่น https://your-server.com/api/check-payment">
+ </div>
+ </div>
+
  <div>
  <div class="flex items-center justify-between mb-1.5">
  <label class="block text-xs font-semibold text-slate-600">รูปภาพท้ายบิล (QR โค้ดโอนเงิน / ช่องทางร้าน เพิ่มได้หลายรูป)</label>
@@ -1409,24 +1385,11 @@
  
  <script>
  const PIN_CODE = '6346';
- const APP_BUILD_VERSION = '20261230_23';
+ const APP_BUILD_VERSION = '20261230_26';
  
  (function enforceLatestBuildVersion() {
  try {
- const storedBuild = localStorage.getItem('pos_build_version_v10');
- const reloadedFlag = sessionStorage.getItem('pos_build_reloaded_' + APP_BUILD_VERSION);
- if (storedBuild !== APP_BUILD_VERSION && !reloadedFlag) {
- sessionStorage.setItem('pos_build_reloaded_' + APP_BUILD_VERSION, '1');
  localStorage.setItem('pos_build_version_v10', APP_BUILD_VERSION);
- if ('caches' in window && typeof caches.keys === 'function') {
- caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).catch(() => {});
- }
- const url = new URL(window.location.href);
- url.searchParams.set('_b', APP_BUILD_VERSION);
- window.location.replace(url.toString());
- } else {
- localStorage.setItem('pos_build_version_v10', APP_BUILD_VERSION);
- }
  } catch (e) {}
  })();
  const FIREBASE_DB_URL = "https://aimjang-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -1515,6 +1478,9 @@
  autoConnect: true,
  logoImg: '',
  billLogoImg: '',
+ dynamicQrPayload: '00020101021139760016A90000000000000001032000203CsB0314210001257934920413RabbitLINEPay0503MRC30740016A00000067701011201150135554009220410220LPM200000833188840000307LINEPay5303764540105802TH62140710SPMC0000006304549B',
+ autoPrintOnTransferSuccess: true,
+ transferWebhookUrl: '',
  footerImages: [],
  billHeader: 'อิ่มจัง POS',
  billSub: 'ใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ\nโทร. 081-234-5678',
@@ -2156,7 +2122,7 @@
  document.getElementById('pos-header-qty-badge').textContent = totalQty;
  document.getElementById('pos-total-amount').textContent = `฿${totalAmount.toLocaleString()}`;
  
- const isTransfer = posPaymentMethod === 'transfer';
+ const isTransfer = false;
  const btnCash = document.getElementById('pos-pay-btn-cash');
  const btnTrans = document.getElementById('pos-pay-btn-transfer');
  const cashArea = document.getElementById('pos-cash-input-area');
@@ -2459,7 +2425,7 @@
  document.getElementById('table-header-qty-badge').textContent = totalQty;
  document.getElementById('table-total-amount').textContent = `฿${totalAmount.toLocaleString()}`;
  
- const isTransfer = tablePaymentMethod === 'transfer';
+ const isTransfer = false;
  const btnCash = document.getElementById('table-pay-btn-cash');
  const btnTrans = document.getElementById('table-pay-btn-transfer');
  const cashArea = document.getElementById('table-cash-input-area');
@@ -2845,8 +2811,6 @@
  return max;
  }, 0);
  return prefix + String(maxSeq + 1).padStart(4, '0');
- }, 0);
- return 'INV-' + String(maxNum + 1).padStart(3, '0');
  }
  
  function instantCheckoutAndPrint(mode) {
@@ -2893,23 +2857,241 @@
  confirmFinalCheckout(true);
  }
  
+ function crc16CcittHex(asciiStr) {
+ let crc = 0xFFFF;
+ for (let i = 0; i < asciiStr.length; i++) {
+ crc ^= (asciiStr.charCodeAt(i) << 8);
+ for (let j = 0; j < 8; j++) {
+ if (crc & 0x8000) {
+ crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+ } else {
+ crc = (crc << 1) & 0xFFFF;
+ }
+ }
+ }
+ return crc.toString(16).toUpperCase().padStart(4, '0');
+ }
+
+ function buildDynamicEmvQrPayload(amount) {
+ const basePayload = ((settings && settings.dynamicQrPayload) ? settings.dynamicQrPayload : DEFAULT_SETTINGS.dynamicQrPayload || '').trim();
+ if (!basePayload || !basePayload.startsWith('000201')) return '';
+ const numAmt = Number(amount || 0);
+ if (!(numAmt > 0)) return basePayload;
+
+ // Strip existing Tag 63 (CRC) if present at the end
+ let rawBody = basePayload;
+ const crcIdx = rawBody.lastIndexOf('6304');
+ if (crcIdx !== -1 && crcIdx === rawBody.length - 8) {
+ rawBody = rawBody.slice(0, crcIdx);
+ }
+
+ // Parse top-level EMVCo TLV tags
+ const tags = [];
+ let i = 0;
+ while (i + 4 <= rawBody.length) {
+ const tag = rawBody.slice(i, i + 2);
+ const len = parseInt(rawBody.slice(i + 2, i + 4), 10);
+ if (isNaN(len) || i + 4 + len > rawBody.length) return basePayload;
+ const val = rawBody.slice(i + 4, i + 4 + len);
+ tags.push({ tag, val });
+ i += 4 + len;
+ }
+
+ const amtStr = numAmt.toFixed(2);
+ let hasTag54 = false;
+ const rebuiltTags = [];
+
+ for (const item of tags) {
+ if (item.tag === '01') {
+ // 12 = Dynamic QR with pre-filled amount
+ rebuiltTags.push({ tag: '01', val: '12' });
+ } else if (item.tag === '54') {
+ rebuiltTags.push({ tag: '54', val: amtStr });
+ hasTag54 = true;
+ } else if (item.tag === '58' && !hasTag54) {
+ // Ensure Tag 54 is placed before Tag 58 if original lacked Tag 54
+ rebuiltTags.push({ tag: '54', val: amtStr });
+ hasTag54 = true;
+ rebuiltTags.push(item);
+ } else if (item.tag === '63') {
+ continue;
+ } else {
+ rebuiltTags.push(item);
+ }
+ }
+
+ if (!hasTag54) {
+ rebuiltTags.push({ tag: '54', val: amtStr });
+ }
+
+ const serialized = rebuiltTags.map(t => `${t.tag}${String(t.val.length).padStart(2, '0')}${t.val}`).join('') + '6304';
+ const crc = crc16CcittHex(serialized);
+ return serialized + crc;
+ }
+
+ function renderDynamicQrIntoElement(containerEl, payloadText, sizePx = 224) {
+ if (!containerEl || !payloadText) return false;
+ containerEl.innerHTML = '';
+ if (typeof QRCode !== 'undefined') {
+ try {
+ new QRCode(containerEl, {
+ text: payloadText,
+ width: sizePx,
+ height: sizePx,
+ colorDark: '#000000',
+ colorLight: '#ffffff',
+ correctLevel: QRCode.CorrectLevel.M
+ });
+ const img = containerEl.querySelector('img');
+ if (img) {
+ img.style.margin = '0 auto';
+ img.style.borderRadius = '12px';
+ }
+ return true;
+ } catch (e) {}
+ }
+ // Fallback API image if offline/script not ready
+ const encoded = encodeURIComponent(payloadText);
+ containerEl.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=${sizePx}x${sizePx}&data=${encoded}" alt="QR โอนเงิน" class="w-56 h-56 object-contain mx-auto rounded-xl">`;
+ return true;
+ }
+
+ let _transferPollTimer = null;
+ let _transferVerified = false;
+
+ function stopTransferVerificationPoll() {
+ if (_transferPollTimer) {
+ clearInterval(_transferPollTimer);
+ _transferPollTimer = null;
+ }
+ }
+
+ function toggleAutoPrintOnTransfer(checked) {
+ settings.autoPrintOnTransferSuccess = !!checked;
+ try { localStorage.setItem('pos_settings_v10', JSON.stringify(settings)); } catch (e) {}
+ }
+
+ function buildQrSlipPrintHTML(billObj) {
+ const dynPayload = buildDynamicEmvQrPayload(billObj.total);
+ const encoded = encodeURIComponent(dynPayload || '');
+ const qrImgHtml = dynPayload
+ ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encoded}" alt="QR Slip" class="w-48 h-48 object-contain mx-auto my-2">`
+ : '';
+ return `
+ <div class="text-center py-2">
+ <div class="font-bold text-base">${escapeHTML(settings.billHeader || 'อิ่มจัง POS')}</div>
+ <div class="text-xs text-slate-600 mt-0.5">สแกนจ่ายเงิน (LINE Pay QR BOX • หลังสวน)</div>
+ <div class="text-xs text-slate-500 mt-1">บิล: ${escapeHTML(billObj.billNo)} | ${escapeHTML(billObj.source)}</div>
+ <div class="text-2xl font-bold my-2">฿${Number(billObj.total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+ ${qrImgHtml}
+ <div class="text-[11px] text-slate-500">อ้างอิง: LPM20000083318884000</div>
+ </div>
+ `;
+ }
+
+ function printCurrentTransferQr() {
+ if (!window._pendingBill) return;
+ const billCopy = window._pendingBill;
+ const printArea = document.getElementById('print-area');
+ if (printArea) {
+ printArea.innerHTML = buildQrSlipPrintHTML(billCopy);
+ printArea.classList.remove('hidden');
+ }
+ if (isStandaloneHomeScreenMode()) {
+ openPrintableReceiptTab({ ...billCopy, items: [{ name: 'สแกน QR ชำระเงิน', qty: 1, price: billCopy.total }] });
+ setTimeout(() => hidePrintAreaAfterPrint(), 1200);
+ return;
+ }
+ try {
+ if (typeof window.print === 'function') window.print();
+ } catch (e) {}
+ setTimeout(() => hidePrintAreaAfterPrint(), 1500);
+ showToast('ส่งคำสั่งปริ้น QR ให้ลูกค้าสแกนแล้ว');
+ }
+
+ async function checkTransferStatusOnce() {
+ const bill = window._pendingBill;
+ if (!bill) return;
+ const statusEl = document.getElementById('transfer-verify-status');
+ const webhookUrl = (settings.transferWebhookUrl || '').trim();
+ if (!webhookUrl) {
+ if (statusEl) {
+ statusEl.className = 'px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold';
+ statusEl.textContent = 'ยังไม่ได้เชื่อม Webhook ธนาคาร/LINE Pay — ระบบยังไม่ขึ้น "โอนสำเร็จ" อัตโนมัติ (ตรวจสลิปแล้วกด "ยืนยันรับโอนแล้ว")';
+ }
+ return;
+ }
+ try {
+ const sep = webhookUrl.includes('?') ? '&' : '?';
+ const res = await fetch(`${webhookUrl}${sep}billNo=${encodeURIComponent(bill.billNo)}&amount=${encodeURIComponent(bill.total)}`, { cache: 'no-store' });
+ if (!res.ok) return;
+ const data = await res.json();
+ if (data && (data.paid === true || data.status === 'paid' || data.status === 'success')) {
+ handleTransferConfirmedAuto();
+ }
+ } catch (e) {}
+ }
+
+ function handleTransferConfirmedAuto() {
+ if (_transferVerified || !window._pendingBill) return;
+ _transferVerified = true;
+ stopTransferVerificationPoll();
+ const statusEl = document.getElementById('transfer-verify-status');
+ if (statusEl) {
+ statusEl.className = 'px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold';
+ statusEl.textContent = '✅ โอนเงินสำเร็จแล้ว! กำลังบันทึกยอด...';
+ }
+ const shouldPrint = !!settings.autoPrintOnTransferSuccess;
+ setTimeout(() => {
+ confirmFinalCheckout(shouldPrint);
+ }, 450);
+ }
+
+ function startTransferVerificationPoll() {
+ stopTransferVerificationPoll();
+ _transferVerified = false;
+ const webhookUrl = (settings.transferWebhookUrl || '').trim();
+ if (!webhookUrl) return;
+ checkTransferStatusOnce();
+ _transferPollTimer = setInterval(checkTransferStatusOnce, 3000);
+ }
+
  function buildTransferQrModalHTML(billObj) {
- const qrSrc = (Array.isArray(settings.footerImages) && settings.footerImages.length > 0)
- ? settings.footerImages[0]
- : (getEffectiveBillLogoSrc() || '');
- const qrVisual = qrSrc
- ? `<img src="${qrSrc}" alt="QR โอนเงิน" class="w-56 h-56 object-contain mx-auto rounded-2xl border border-blue-200 bg-white p-2 shadow-2xs">`
+ const dynPayload = buildDynamicEmvQrPayload(billObj.total);
+ const autoPrintChecked = settings.autoPrintOnTransferSuccess !== false ? 'checked' : '';
+ const qrBoxHtml = dynPayload
+ ? `<div class="w-56 h-56 mx-auto rounded-2xl border-2 border-blue-200 bg-white p-2 shadow-2xs flex items-center justify-center">
+ <div id="dynamic-transfer-qr-target" class="flex items-center justify-center"></div>
+ </div>`
  : `<div class="w-56 h-56 mx-auto rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/70 flex flex-col items-center justify-center text-blue-700 p-4">
  <div class="text-3xl mb-2">📱</div>
  <div class="font-bold text-sm">QR โอนเงิน / พร้อมเพย์</div>
- <div class="text-[11px] text-blue-500 mt-1">ตั้งค่ารูป QR ได้ที่ เมนู 3 &gt; เครื่องปริ้นและบิล</div>
  </div>`;
+
  return `
- <div class="text-center py-2 space-y-3">
+ <div class="text-center py-1 space-y-2.5">
+ <div class="flex items-center justify-center gap-1.5">
+ <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">LINE Pay QR BOX • หลังสวน</span>
+ </div>
  <div class="text-xs font-semibold text-slate-500">เลขที่บิล ${escapeHTML(billObj.billNo)} • ${escapeHTML(billObj.source)}</div>
- <div class="text-3xl font-bold text-blue-600">฿${Number(billObj.total || 0).toLocaleString()}</div>
- ${qrVisual}
- <div class="text-xs font-semibold text-slate-600">สแกน QR เพื่อโอนเงิน แล้วกดยืนยันด้านล่าง</div>
+ <div class="text-3xl font-bold text-blue-600">฿${Number(billObj.total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+ ${qrBoxHtml}
+ <div id="transfer-verify-status" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold">
+ รอตรวจสอบยอดโอน... (ยังไม่ขึ้นโอนสำเร็จจนกว่าจะยืนยันหรือมี Webhook ตอบกลับ)
+ </div>
+ <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 cursor-pointer text-left">
+ <span class="text-xs font-bold text-blue-900">โอนสำเร็จแล้ว: ออโต้ปริ้นบิล</span>
+ <input type="checkbox" ${autoPrintChecked} onchange="toggleAutoPrintOnTransfer(this.checked)" class="w-4 h-4 accent-blue-600">
+ </label>
+ <div class="grid grid-cols-2 gap-2 pt-1">
+ <button type="button" onclick="printCurrentTransferQr()" class="py-2 px-2 rounded-xl bg-slate-900 text-white text-xs font-bold active:bg-slate-800">
+ 🖨️ ปริ้น QR ให้ลูกค้า
+ </button>
+ <button type="button" onclick="handleTransferConfirmedAuto()" class="py-2 px-2 rounded-xl bg-emerald-600 text-white text-xs font-bold active:bg-emerald-700">
+ ✓ ยืนยันโอนสำเร็จ
+ </button>
+ </div>
+ <div class="text-[10px] text-slate-400">รหัสอ้างอิง: LPM20000083318884000</div>
  </div>
  `;
  }
@@ -2991,12 +3173,17 @@
  badgeEl.textContent = 'โอนเงิน / QR';
  }
  document.getElementById('checkout-receipt-body').innerHTML = buildTransferQrModalHTML(bill);
+ const dynTarget = document.getElementById('dynamic-transfer-qr-target');
+ if (dynTarget) {
+ renderDynamicQrIntoElement(dynTarget, buildDynamicEmvQrPayload(bill.total), 216);
+ }
  document.getElementById('checkout-action-buttons').innerHTML = `
  <button type="button" onclick="confirmFinalCheckout(false)" class="py-2.5 px-2 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-2xs active:bg-emerald-700">บันทึก</button>
  <button type="button" onclick="confirmFinalCheckout(true)" class="py-2.5 px-2 rounded-2xl bg-blue-600 text-white font-bold text-xs shadow-2xs active:bg-blue-700">ปริ้นบิล</button>
  <button type="button" onclick="closeCheckoutModal()" class="py-2.5 px-2 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs active:bg-slate-200">ยกเลิก</button>
  `;
  document.getElementById('modal-checkout').classList.remove('hidden');
+ startTransferVerificationPoll();
  }
 
  function openCheckoutPreview(mode) {
@@ -3004,6 +3191,8 @@
  }
  
  function closeCheckoutModal() {
+ stopTransferVerificationPoll();
+ _transferVerified = false;
  document.getElementById('modal-checkout').classList.add('hidden');
  window._pendingBill = null;
  }
@@ -4289,6 +4478,10 @@
  document.getElementById('setting-bill-header').value = settings.billHeader;
  document.getElementById('setting-bill-sub').value = settings.billSub;
  document.getElementById('setting-bill-footer').value = settings.billFooter;
+ const dynQrEl = document.getElementById('setting-dynamic-qr-payload');
+ if (dynQrEl) dynQrEl.value = settings.dynamicQrPayload || DEFAULT_SETTINGS.dynamicQrPayload;
+ const whEl = document.getElementById('setting-transfer-webhook-url');
+ if (whEl) whEl.value = settings.transferWebhookUrl || '';
  updateSettingLogoPreview();
  renderFooterImagesManager();
  updateReceiptPreview();
@@ -4395,6 +4588,10 @@
  settings.billHeader = document.getElementById('setting-bill-header').value.trim() || 'อิ่มจัง POS';
  settings.billSub = document.getElementById('setting-bill-sub').value;
  settings.billFooter = document.getElementById('setting-bill-footer').value;
+ const dynQrEl = document.getElementById('setting-dynamic-qr-payload');
+ if (dynQrEl) settings.dynamicQrPayload = dynQrEl.value.trim();
+ const whEl = document.getElementById('setting-transfer-webhook-url');
+ if (whEl) settings.transferWebhookUrl = whEl.value.trim();
  if (!Array.isArray(settings.footerImages)) settings.footerImages = [];
  saveAllState();
  applyHeaderBranding();
