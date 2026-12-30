@@ -12,6 +12,7 @@
  <link id="app-apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlYTU4MGMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI0MiIgcj0iMTM4IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjE2Ii8+CiAgPHBhdGggZD0iTTEzOCAyNThoMjM2YzAgNjgtNTIgMTE4LTExOCAxMThzLTExOC01MC0xMTgtMTE4eiIgZmlsbD0iI2ZmZmZmZiIvPgogIDxwYXRoIGQ9Ik0xOTYgMTY4YzAtMjIgMjQtMjggMjQtNTBtMzYgNTBjMC0yMiAyNC0yOCAyNC01MG0zNiA1MGMwLTIyIDI0LTI4IDI0LTUwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDx0ZXh0IHg9IjI1NiIgeT0iNDQ2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSI2NCIgZm9udC13ZWlnaHQ9IjcwMCI+4Lit4Li04LmI4Lih4LiI4Lix4LiHPC90ZXh0Pgo8L3N2Zz4=">
  <link id="app-manifest-link" rel="manifest" href="">
  <script src="https://cdn.tailwindcss.com"></script>
+ <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
  <style>
  * {
@@ -278,11 +279,11 @@
  </div>
  
  <div class="grid grid-cols-2 gap-2">
- <button type="button" id="pos-checkout-btn" onclick="openCheckoutPreview('pos')" disabled class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-2xs disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed active:bg-emerald-700 transition">
- ตรวจสอบบิล / คิดเงิน
+ <button type="button" id="pos-checkout-btn" onclick="openCashCheckoutModal('pos')" disabled class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-2xs disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed active:bg-emerald-700 transition">
+ เงินสด / บันทึก
  </button>
- <button type="button" id="pos-quick-print-btn" onclick="instantCheckoutAndPrint('pos')" disabled class="w-full py-2.5 rounded-2xl bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-2xs disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed active:bg-blue-700 transition">
- คิดเงิน &amp; พิมพ์ 80mm
+ <button type="button" id="pos-quick-print-btn" onclick="openTransferCheckoutModal('pos')" disabled class="w-full py-2.5 rounded-2xl bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-2xs disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed active:bg-blue-700 transition">
+ โอนเงิน / QR
  </button>
  </div>
  </div>
@@ -408,11 +409,11 @@
  <button type="button" onclick="saveTableOrderAndBack()" class="py-2.5 px-1 rounded-2xl bg-slate-800 text-white font-bold text-[11px] active:bg-slate-700">
  บันทึกโต๊ะ
  </button>
- <button type="button" id="table-checkout-btn" onclick="openCheckoutPreview('table')" disabled class="py-2.5 px-1 rounded-2xl bg-emerald-600 text-white font-bold text-[11px] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed active:bg-emerald-700">
- ตรวจสอบบิล
+ <button type="button" id="table-checkout-btn" onclick="openCashCheckoutModal('table')" disabled class="py-2.5 px-1 rounded-2xl bg-emerald-600 text-white font-bold text-[11px] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed active:bg-emerald-700">
+ เงินสด/บันทึก
  </button>
- <button type="button" id="table-quick-print-btn" onclick="instantCheckoutAndPrint('table')" disabled class="py-2.5 px-1 rounded-2xl bg-blue-600 text-white font-bold text-[11px] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed active:bg-blue-700">
- คิดเงิน &amp; พิมพ์
+ <button type="button" id="table-quick-print-btn" onclick="openTransferCheckoutModal('table')" disabled class="py-2.5 px-1 rounded-2xl bg-blue-600 text-white font-bold text-[11px] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed active:bg-blue-700">
+ โอนเงิน/QR
  </button>
  </div>
  </div>
@@ -845,6 +846,7 @@
  
  <section id="page-summary" class="hidden space-y-3">
  <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
+ <div class="flex flex-wrap items-center gap-2">
  <div class="inline-flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
  <button type="button" onclick="switchSummarySubView('range')" id="sum-view-btn-range" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-2xs transition">
  สรุปตามช่วงวันที่
@@ -854,6 +856,17 @@
  </button>
  </div>
  <span id="sum-active-range-label" class="text-xs font-semibold text-slate-500">วันนี้</span>
+ </div>
+ <div class="flex flex-wrap items-center gap-2">
+ <button type="button" onclick="exportSummaryToExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold shadow-2xs flex items-center gap-1.5 transition">
+ <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+ <span>บันทึกเป็น Excel (.xlsx)</span>
+ </button>
+ <button type="button" onclick="exportSummaryToCSV()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white text-xs font-bold shadow-2xs flex items-center gap-1.5 transition">
+ <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+ <span>ไฟล์ชีต (.csv)</span>
+ </button>
+ </div>
  </div>
  
  <div id="summary-view-range" class="space-y-4">
@@ -1088,16 +1101,16 @@
  <div id="modal-checkout" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
  <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-xl my-auto">
  <div class="flex items-center justify-between mb-3">
- <h3 class="font-bold text-slate-900 text-sm">ตรวจสอบใบเสร็จก่อนบันทึก</h3>
- <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">ยังไม่บันทึกยอดขาย</span>
+ <h3 id="checkout-modal-title" class="font-bold text-slate-900 text-sm">ตรวจสอบใบเสร็จก่อนบันทึก</h3>
+ <span id="checkout-modal-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">ยังไม่บันทึกยอดขาย</span>
  </div>
  <div id="checkout-receipt-body" class="receipt-paper mx-auto p-4 rounded-xl text-xs text-slate-800 w-full max-w-[360px] max-h-[68vh] overflow-y-auto mb-4"></div>
  <div id="checkout-action-buttons" class="grid grid-cols-3 gap-2">
  <button type="button" onclick="confirmFinalCheckout(false)" class="py-2.5 px-2 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-2xs active:bg-emerald-700">
- ยืนยัน
+ บันทึก
  </button>
  <button type="button" onclick="confirmFinalCheckout(true)" class="py-2.5 px-2 rounded-2xl bg-blue-600 text-white font-bold text-xs shadow-2xs active:bg-blue-700">
- ยืนยัน/ปริ้นบิล
+ ปริ้นบิล
  </button>
  <button type="button" onclick="closeCheckoutModal()" class="py-2.5 px-2 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs active:bg-slate-200">
  ยกเลิก
@@ -2180,16 +2193,17 @@
  const btnEl = document.getElementById('pos-checkout-btn');
  const quickPrintBtnEl = document.getElementById('pos-quick-print-btn');
  
+ const rawPosCash = parseInt(posCashStr || '0', 10);
  if (totalAmount === 0) {
  warnEl.classList.remove('hidden');
- warnEl.textContent = isTransfer ? 'กรุณาเลือกรายการอาหารก่อนรับโอนเงิน' : 'กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿0)';
+ warnEl.textContent = 'กรุณาเลือกรายการอาหารก่อนคิดเงิน';
  btnEl.disabled = true;
  if (quickPrintBtnEl) quickPrintBtnEl.disabled = true;
- } else if (!isTransfer && cash < totalAmount) {
+ } else if (rawPosCash < totalAmount) {
  warnEl.classList.remove('hidden');
- warnEl.textContent = `กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿${totalAmount.toLocaleString()})`;
+ warnEl.textContent = `กรุณาระบุจำนวนเงินสดที่รับมาสำหรับปุ่มเงินสด (ยอดรวม ฿${totalAmount.toLocaleString()})`;
  btnEl.disabled = true;
- if (quickPrintBtnEl) quickPrintBtnEl.disabled = true;
+ if (quickPrintBtnEl) quickPrintBtnEl.disabled = false;
  } else {
  warnEl.classList.add('hidden');
  btnEl.disabled = false;
@@ -2482,16 +2496,17 @@
  const btnEl = document.getElementById('table-checkout-btn');
  const tableQuickPrintBtn = document.getElementById('table-quick-print-btn');
  
+ const rawTableCash = parseInt(tableCashStr || '0', 10);
  if (totalAmount === 0) {
  warnEl.classList.remove('hidden');
- warnEl.textContent = isTransfer ? 'กรุณาเลือกรายการอาหารก่อนรับโอนเงิน' : 'กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿0)';
+ warnEl.textContent = 'กรุณาเลือกรายการอาหารก่อนคิดเงิน';
  btnEl.disabled = true;
  if (tableQuickPrintBtn) tableQuickPrintBtn.disabled = true;
- } else if (!isTransfer && cash < totalAmount) {
+ } else if (rawTableCash < totalAmount) {
  warnEl.classList.remove('hidden');
- warnEl.textContent = `กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿${totalAmount.toLocaleString()})`;
+ warnEl.textContent = `กรุณาระบุจำนวนเงินสดที่รับมาสำหรับปุ่มเงินสด (ยอดรวม ฿${totalAmount.toLocaleString()})`;
  btnEl.disabled = true;
- if (tableQuickPrintBtn) tableQuickPrintBtn.disabled = true;
+ if (tableQuickPrintBtn) tableQuickPrintBtn.disabled = false;
  } else {
  warnEl.classList.add('hidden');
  btnEl.disabled = false;
@@ -2867,7 +2882,28 @@
  confirmFinalCheckout(true);
  }
  
- function openCheckoutPreview(mode) {
+ function buildTransferQrModalHTML(billObj) {
+ const qrSrc = (Array.isArray(settings.footerImages) && settings.footerImages.length > 0)
+ ? settings.footerImages[0]
+ : (getEffectiveBillLogoSrc() || '');
+ const qrVisual = qrSrc
+ ? `<img src="${qrSrc}" alt="QR โอนเงิน" class="w-56 h-56 object-contain mx-auto rounded-2xl border border-blue-200 bg-white p-2 shadow-2xs">`
+ : `<div class="w-56 h-56 mx-auto rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/70 flex flex-col items-center justify-center text-blue-700 p-4">
+ <div class="text-3xl mb-2">📱</div>
+ <div class="font-bold text-sm">QR โอนเงิน / พร้อมเพย์</div>
+ <div class="text-[11px] text-blue-500 mt-1">ตั้งค่ารูป QR ได้ที่ เมนู 3 &gt; เครื่องปริ้นและบิล</div>
+ </div>`;
+ return `
+ <div class="text-center py-2 space-y-3">
+ <div class="text-xs font-semibold text-slate-500">เลขที่บิล ${escapeHTML(billObj.billNo)} • ${escapeHTML(billObj.source)}</div>
+ <div class="text-3xl font-bold text-blue-600">฿${Number(billObj.total || 0).toLocaleString()}</div>
+ ${qrVisual}
+ <div class="text-xs font-semibold text-slate-600">สแกน QR เพื่อโอนเงิน แล้วกดยืนยันด้านล่าง</div>
+ </div>
+ `;
+ }
+
+ function preparePendingBill(mode, forcedMethod) {
  checkoutMode = mode;
  const now = new Date();
  const dateStr = getTodayStr();
@@ -2876,19 +2912,16 @@
  
  let source = 'หน้าร้าน POS';
  let rawItems = [];
- let payMethod = 'cash';
  let rawCash = 0;
  
  if (mode === 'pos') {
  rawItems = posCart;
- payMethod = posPaymentMethod;
  rawCash = parseInt(posCashStr || '0', 10);
  } else {
  const table = tables.find(t => t.id === currentTableId);
- if (!table) return;
+ if (!table) return null;
  source = table.name;
  rawItems = table.items;
- payMethod = tablePaymentMethod;
  rawCash = parseInt(tableCashStr || '0', 10);
  }
  
@@ -2900,17 +2933,63 @@
  return { name: fullName, qty: it.qty, price: unitPrice };
  });
  const total = mappedItems.reduce((s, x) => s + (x.price * x.qty), 0);
+ if (total <= 0) {
+ showToast('กรุณาเลือกรายการอาหารก่อนคิดเงิน');
+ return null;
+ }
+ const payMethod = forcedMethod === 'transfer' ? 'transfer' : 'cash';
+ if (payMethod === 'cash' && rawCash < total) {
+ showToast(`กรุณาระบุจำนวนเงินสดที่รับมาให้ครบถ้วน (ยอดรวม ฿${total.toLocaleString()})`);
+ return null;
+ }
  const cash = payMethod === 'transfer' ? total : rawCash;
  const change = payMethod === 'transfer' ? 0 : Math.max(0, cash - total);
  
- window._pendingBill = { billNo, date: dateStr, time: timeStr, source, paymentMethod: payMethod, items: mappedItems, total, cash, change };
- document.getElementById('checkout-receipt-body').innerHTML = buildReceiptHTML(window._pendingBill);
+ return { billNo, date: dateStr, time: timeStr, source, paymentMethod: payMethod, items: mappedItems, total, cash, change };
+ }
+
+ function openCashCheckoutModal(mode) {
+ const bill = preparePendingBill(mode, 'cash');
+ if (!bill) return;
+ window._pendingBill = bill;
+ const titleEl = document.getElementById('checkout-modal-title');
+ const badgeEl = document.getElementById('checkout-modal-badge');
+ if (titleEl) titleEl.textContent = 'ชำระเงินสด — ตรวจสอบใบเสร็จ';
+ if (badgeEl) {
+ badgeEl.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold';
+ badgeEl.textContent = 'เงินสด';
+ }
+ document.getElementById('checkout-receipt-body').innerHTML = buildReceiptHTML(bill);
  document.getElementById('checkout-action-buttons').innerHTML = `
- <button type="button" onclick="confirmFinalCheckout(false)" class="py-2.5 px-2 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-2xs active:bg-emerald-700">ยืนยัน</button>
- <button type="button" onclick="confirmFinalCheckout(true)" class="py-2.5 px-2 rounded-2xl bg-blue-600 text-white font-bold text-xs shadow-2xs active:bg-blue-700">ยืนยัน/ปริ้นบิล</button>
+ <button type="button" onclick="confirmFinalCheckout(false)" class="py-2.5 px-2 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-2xs active:bg-emerald-700">บันทึก</button>
+ <button type="button" onclick="confirmFinalCheckout(true)" class="py-2.5 px-2 rounded-2xl bg-blue-600 text-white font-bold text-xs shadow-2xs active:bg-blue-700">ปริ้นบิล</button>
  <button type="button" onclick="closeCheckoutModal()" class="py-2.5 px-2 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs active:bg-slate-200">ยกเลิก</button>
  `;
  document.getElementById('modal-checkout').classList.remove('hidden');
+ }
+
+ function openTransferCheckoutModal(mode) {
+ const bill = preparePendingBill(mode, 'transfer');
+ if (!bill) return;
+ window._pendingBill = bill;
+ const titleEl = document.getElementById('checkout-modal-title');
+ const badgeEl = document.getElementById('checkout-modal-badge');
+ if (titleEl) titleEl.textContent = 'โอนเงิน / QR — สแกนรับชำระ';
+ if (badgeEl) {
+ badgeEl.className = 'px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold';
+ badgeEl.textContent = 'โอนเงิน / QR';
+ }
+ document.getElementById('checkout-receipt-body').innerHTML = buildTransferQrModalHTML(bill);
+ document.getElementById('checkout-action-buttons').innerHTML = `
+ <button type="button" onclick="confirmFinalCheckout(false)" class="py-2.5 px-2 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-2xs active:bg-emerald-700">บันทึก</button>
+ <button type="button" onclick="confirmFinalCheckout(true)" class="py-2.5 px-2 rounded-2xl bg-blue-600 text-white font-bold text-xs shadow-2xs active:bg-blue-700">ปริ้นบิล</button>
+ <button type="button" onclick="closeCheckoutModal()" class="py-2.5 px-2 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs active:bg-slate-200">ยกเลิก</button>
+ `;
+ document.getElementById('modal-checkout').classList.remove('hidden');
+ }
+
+ function openCheckoutPreview(mode) {
+ openCashCheckoutModal(mode);
  }
  
  function closeCheckoutModal() {
@@ -5030,6 +5109,233 @@
  }
  }
  
+
+ function collectSummaryExportData() {
+ const today = getTodayStr();
+ const shopName = (settings.billHeader || 'อิ่มจัง POS').trim();
+ let periodTitle = '';
+ let fileTag = '';
+ let filteredBills = [];
+ let filteredExpenses = [];
+
+ if (currentSummarySubView === 'monthly') {
+ const selectedMonth = document.getElementById('sum-monthly-month')?.value || today.slice(0, 7);
+ periodTitle = `ประจำเดือน ${formatThaiMonthYear(selectedMonth)} (${selectedMonth})`;
+ fileTag = `Monthly_${selectedMonth}`;
+ filteredBills = salesHistory.filter(b => (b.date || today).startsWith(selectedMonth));
+ filteredExpenses = expenseHistory.filter(e => (e.date || '').startsWith(selectedMonth));
+ } else {
+ const startDate = activeSummaryStartDate || today;
+ const endDate = activeSummaryEndDate || startDate;
+ periodTitle = startDate === endDate ? `วันที่ ${startDate}` : `ช่วงวันที่ ${startDate} ถึง ${endDate}`;
+ fileTag = startDate === endDate ? startDate : `${startDate}_to_${endDate}`;
+ filteredBills = salesHistory.filter(b => {
+ const bDate = b.date || today;
+ if (startDate && bDate < startDate) return false;
+ if (endDate && bDate > endDate) return false;
+ return true;
+ });
+ filteredExpenses = expenseHistory.filter(e => {
+ if (startDate && e.date < startDate) return false;
+ if (endDate && e.date > endDate) return false;
+ return true;
+ });
+ }
+
+ const totalSales = filteredBills.reduce((s, b) => s + Number(b.total || 0), 0);
+ const totalCash = filteredBills.filter(b => b.paymentMethod !== 'transfer').reduce((s, b) => s + Number(b.total || 0), 0);
+ const totalTransfer = filteredBills.filter(b => b.paymentMethod === 'transfer').reduce((s, b) => s + Number(b.total || 0), 0);
+ const totalExp = filteredExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+ const netProfit = totalSales - totalExp;
+
+ const menuMap = {};
+ filteredBills.forEach(bill => {
+ (bill.items || []).forEach(it => {
+ const key = String(it.name || '').trim();
+ if (!key) return;
+ const foundMenu = menus.find(m => m.name.trim() === key);
+ if (!menuMap[key]) {
+ menuMap[key] = {
+ name: key,
+ category: foundMenu ? foundMenu.category : '-',
+ unitPrice: Number(it.price || 0),
+ qty: 0,
+ revenue: 0
+ };
+ }
+ menuMap[key].qty += Number(it.qty || 0);
+ menuMap[key].revenue += Number(it.price || 0) * Number(it.qty || 0);
+ });
+ });
+ const menuRows = Object.values(menuMap).sort((a, b) => b.revenue - a.revenue);
+
+ return {
+ shopName,
+ periodTitle,
+ fileTag,
+ totalSales,
+ totalCash,
+ totalTransfer,
+ totalExp,
+ netProfit,
+ billCount: filteredBills.length,
+ menuRows,
+ filteredBills,
+ filteredExpenses
+ };
+ }
+
+ function triggerBlobDownload(blob, filename) {
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = filename;
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+ }
+
+ function exportSummaryToExcel() {
+ const data = collectSummaryExportData();
+ if (typeof XLSX === 'undefined') {
+ showToast('กำลังโหลดตัวสร้างไฟล์ Excel กรุณาลองอีกครั้งหรือใช้ปุ่ม .csv');
+ exportSummaryToCSV();
+ return;
+ }
+
+ const wb = XLSX.utils.book_new();
+
+ // Sheet 1: ภาพรวมยอดขาย & กำไร (Overview)
+ const overviewRows = [
+ ['รายงานสรุปยอดขายและกำไร', data.shopName],
+ ['ช่วงเวลา', data.periodTitle],
+ ['วันที่ส่งออกข้อมูล', new Date().toLocaleString('th-TH')],
+ [],
+ ['รายการสรุป', 'จำนวนเงิน / จำนวนบิล'],
+ ['ยอดขายรวมทั้งหมด (บาท)', data.totalSales],
+ ['รับเงินสด (Cash) (บาท)', data.totalCash],
+ ['รับเงินโอน / QR (Transfer) (บาท)', data.totalTransfer],
+ ['ค่าใช้จ่ายรวมทั้งหมด (บาท)', data.totalExp],
+ ['กำไรสุทธิ (บาท)', data.netProfit],
+ ['จำนวนบิลที่ขายได้ (บิล)', data.billCount]
+ ];
+ const wsOverview = XLSX.utils.aoa_to_sheet(overviewRows);
+ wsOverview['!cols'] = [{ wch: 32 }, { wch: 26 }];
+ XLSX.utils.book_append_sheet(wb, wsOverview, 'สรุปภาพรวม');
+
+ // Sheet 2: ยอดขายแยกตามเมนู (Menu Breakdown)
+ const menuSheetRows = [
+ ['ลำดับ', 'ชื่อเมนูอาหาร', 'หมวดหมู่', 'ราคาต่อหน่วย (บาท)', 'จำนวนที่ขายได้', 'สัดส่วน (%)', 'ยอดขายรวม (บาท)']
+ ];
+ data.menuRows.forEach((m, idx) => {
+ const pct = data.totalSales > 0 ? Number(((m.revenue / data.totalSales) * 100).toFixed(1)) : 0;
+ menuSheetRows.push([idx + 1, m.name, m.category, m.unitPrice, m.qty, pct, m.revenue]);
+ });
+ if (!data.menuRows.length) {
+ menuSheetRows.push(['-', 'ไม่มีรายการขายในช่วงเวลานี้', '-', 0, 0, 0, 0]);
+ }
+ const wsMenu = XLSX.utils.aoa_to_sheet(menuSheetRows);
+ wsMenu['!cols'] = [{ wch: 8 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 14 }, { wch: 18 }];
+ XLSX.utils.book_append_sheet(wb, wsMenu, 'ยอดขายตามเมนู');
+
+ // Sheet 3: ประวัติบิลขาย (Sales Bills)
+ const billSheetRows = [
+ ['เลขที่บิล', 'วันที่', 'เวลา', 'ประเภท/โต๊ะ', 'ช่องทางชำระเงิน', 'รายการอาหาร', 'ยอดสุทธิ (บาท)', 'รับเงินสด (บาท)', 'เงินทอน (บาท)']
+ ];
+ data.filteredBills.forEach(b => {
+ const itemsText = (b.items || []).map(i => `${i.name} x${i.qty}`).join(', ');
+ const payText = b.paymentMethod === 'transfer' ? 'โอนเงิน / QR' : 'เงินสด';
+ billSheetRows.push([
+ b.billNo || '-',
+ b.date || '',
+ b.time || '',
+ b.source || 'หน้าร้าน POS',
+ payText,
+ itemsText,
+ Number(b.total || 0),
+ Number(b.cash || 0),
+ Number(b.change || 0)
+ ]);
+ });
+ if (!data.filteredBills.length) {
+ billSheetRows.push(['-', '-', '-', '-', '-', 'ไม่มีบิลขายในช่วงเวลานี้', 0, 0, 0]);
+ }
+ const wsBills = XLSX.utils.aoa_to_sheet(billSheetRows);
+ wsBills['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 16 }, { wch: 16 }, { wch: 40 }, { wch: 16 }, { wch: 16 }, { wch: 14 }];
+ XLSX.utils.book_append_sheet(wb, wsBills, 'ประวัติบิลขาย');
+
+ // Sheet 4: ประวัติค่าใช้จ่าย (Expenses)
+ const expSheetRows = [
+ ['วันที่', 'เวลา', 'รายการค่าใช้จ่าย', 'หมวดหมู่', 'จำนวนเงิน (บาท)']
+ ];
+ data.filteredExpenses.forEach(e => {
+ expSheetRows.push([
+ e.date || '',
+ e.time || '',
+ e.title || '',
+ e.category || '-',
+ Number(e.amount || 0)
+ ]);
+ });
+ if (!data.filteredExpenses.length) {
+ expSheetRows.push(['-', '-', 'ไม่มีรายการค่าใช้จ่ายในช่วงเวลานี้', '-', 0]);
+ }
+ const wsExp = XLSX.utils.aoa_to_sheet(expSheetRows);
+ wsExp['!cols'] = [{ wch: 12 }, { wch: 10 }, { wch: 30 }, { wch: 20 }, { wch: 18 }];
+ XLSX.utils.book_append_sheet(wb, wsExp, 'รายการค่าใช้จ่าย');
+
+ const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+ const blob = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+ const safeShop = data.shopName.replace(/[\/:*?"<>|]/g, '_');
+ triggerBlobDownload(blob, `สรุปยอดขาย_${safeShop}_${data.fileTag}.xlsx`);
+ showToast('ดาวน์โหลดไฟล์ Excel (.xlsx) เรียบร้อยแล้ว');
+ }
+
+ function exportSummaryToCSV() {
+ const data = collectSummaryExportData();
+ const csvEscape = (val) => {
+ const s = String(val === null || val === undefined ? '' : val);
+ if (s.includes('"') || s.includes(',') || s.includes('\n')) {
+ return '"' + s.replace(/"/g, '""') + '"';
+ }
+ return s;
+ };
+
+ const lines = [];
+ lines.push([`รายงานสรุปยอดขายและกำไร - ${data.shopName}`, data.periodTitle].map(csvEscape).join(','));
+ lines.push('');
+ lines.push(['สรุปภาพรวม', 'จำนวน'].map(csvEscape).join(','));
+ lines.push(['ยอดขายรวม (บาท)', data.totalSales].map(csvEscape).join(','));
+ lines.push(['รับเงินสด (บาท)', data.totalCash].map(csvEscape).join(','));
+ lines.push(['รับเงินโอน / QR (บาท)', data.totalTransfer].map(csvEscape).join(','));
+ lines.push(['ค่าใช้จ่ายรวม (บาท)', data.totalExp].map(csvEscape).join(','));
+ lines.push(['กำไรสุทธิ (บาท)', data.netProfit].map(csvEscape).join(','));
+ lines.push(['จำนวนบิล (บิล)', data.billCount].map(csvEscape).join(','));
+ lines.push('');
+ lines.push(['สรุปยอดขายแยกตามเมนู'].map(csvEscape).join(','));
+ lines.push(['ลำดับ', 'ชื่อเมนูอาหาร', 'หมวดหมู่', 'ราคา/หน่วย', 'ขายได้ (ที่)', 'ยอดขายรวม (บาท)'].map(csvEscape).join(','));
+ data.menuRows.forEach((m, idx) => {
+ lines.push([idx + 1, m.name, m.category, m.unitPrice, m.qty, m.revenue].map(csvEscape).join(','));
+ });
+ lines.push('');
+ lines.push(['ประวัติบิลขาย'].map(csvEscape).join(','));
+ lines.push(['เลขที่บิล', 'วันที่', 'เวลา', 'ประเภท/โต๊ะ', 'ช่องทางชำระเงิน', 'รายการอาหาร', 'ยอดสุทธิ (บาท)'].map(csvEscape).join(','));
+ data.filteredBills.forEach(b => {
+ const itemsText = (b.items || []).map(i => `${i.name} x${i.qty}`).join(' | ');
+ const payText = b.paymentMethod === 'transfer' ? 'โอนเงิน / QR' : 'เงินสด';
+ lines.push([b.billNo || '-', b.date || '', b.time || '', b.source || '', payText, itemsText, Number(b.total || 0)].map(csvEscape).join(','));
+ });
+
+ // Add UTF-8 BOM (﻿) so Thai characters display properly in Excel and Google Sheets
+ const csvContent = '﻿' + lines.join('
+');
+ const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+ const safeShop = data.shopName.replace(/[\/:*?"<>|]/g, '_');
+ triggerBlobDownload(blob, `สรุปยอดขาย_${safeShop}_${data.fileTag}.csv`);
+ showToast('ดาวน์โหลดไฟล์ชีต (.csv) เรียบร้อยแล้ว');
+ }
+
  function viewPastBill(idx) {
  const bill = salesHistory[idx];
  if (!bill) return;
