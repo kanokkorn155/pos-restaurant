@@ -1385,7 +1385,7 @@
  
  <script>
  const PIN_CODE = '6346';
- const APP_BUILD_VERSION = '20261230_27';
+ const APP_BUILD_VERSION = '20261230_28';
  
  (function enforceLatestBuildVersion() {
  try {
@@ -2753,9 +2753,13 @@
  <div class="font-bold text-base text-slate-900 tracking-tight">${escapeHTML(settings.billHeader)}</div>
  <div class="text-[11px] text-slate-500 leading-snug mt-0.5">${subLines}</div>
  </div>
- <div class="flex justify-between text-[11px] text-slate-500 mb-2">
+ <div class="flex justify-between text-[11px] text-slate-500 mb-1">
  <span>เลขที่: ${escapeHTML(billObj.billNo)}</span>
- <span>${escapeHTML(billObj.source)} | ${escapeHTML(billObj.time)}</span>
+ <span>${escapeHTML(billObj.source)}</span>
+ </div>
+ <div class="flex justify-between text-[11px] text-slate-500 mb-2">
+ <span>วันที่: ${escapeHTML(billObj.date || getTodayStr())}</span>
+ <span>เวลา: ${escapeHTML(billObj.time || '')}</span>
  </div>
  <div class="border-b border-dashed border-slate-300 pb-2 mb-2 space-y-0.5">
  ${rowsHTML}
@@ -3273,7 +3277,8 @@
  const lines = [];
  lines.push(settings.billHeader || 'อิ่มจัง POS');
  if (settings.billSub) lines.push(String(settings.billSub).replace(/\r?\n/g, ' | '));
- lines.push(`บิล: ${billObj.billNo || '-'} | ${billObj.source || ''} | ${billObj.time || ''}`);
+ lines.push(`บิล: ${billObj.billNo || '-'} | ${billObj.source || ''}`);
+ lines.push(`วันที่: ${billObj.date || getTodayStr()} | เวลา: ${billObj.time || ''}`);
  lines.push('----------------------------------------');
  (billObj.items || []).forEach(it => {
  const sub = Number(it.price || 0) * Number(it.qty || 1);
@@ -3494,7 +3499,7 @@
  y += 18; // dashed line
  
  // Bill meta
- y += 34;
+ y += 64;
  y += 18; // dashed line
  
  // Items
@@ -3586,7 +3591,12 @@
  ctx.font = '22px "Prompt", sans-serif';
  ctx.fillText(`เลขที่: ${billObj.billNo || '-'}`, padX, cy);
  ctx.textAlign = 'right';
- ctx.fillText(`${billObj.source || ''} | ${billObj.time || ''}`, width - padX, cy);
+ ctx.fillText(`${billObj.source || ''}`, width - padX, cy);
+ cy += 30;
+ ctx.textAlign = 'left';
+ ctx.fillText(`วันที่: ${billObj.date || getTodayStr()}`, padX, cy);
+ ctx.textAlign = 'right';
+ ctx.fillText(`เวลา: ${billObj.time || ''}`, width - padX, cy);
  cy += 34;
  
  drawDashed(cy);
@@ -4636,6 +4646,7 @@
  settings = tempSettings;
  const sampleBill = {
  billNo: 'INV-999',
+ date: getTodayStr(),
  time: '12:00',
  source: 'โต๊ะ 1',
  items: [{ name: 'ข้าวผัดกะเพราหมูสับ', qty: 2, price: 60 }, { name: 'ชาเย็น', qty: 1, price: 40 }],
@@ -4674,6 +4685,7 @@
  function testPrintReceipt() {
  const sampleBill = {
  billNo: 'TEST-01',
+ date: getTodayStr(),
  time: new Date().toTimeString().slice(0, 5),
  source: 'ทดสอบพิมพ์',
  items: [{ name: 'ทดสอบระบบพิมพ์ใบเสร็จ', qty: 1, price: 0 }],
