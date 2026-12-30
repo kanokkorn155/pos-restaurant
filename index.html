@@ -5328,8 +5328,7 @@
  });
 
  // Add UTF-8 BOM (﻿) so Thai characters display properly in Excel and Google Sheets
- const csvContent = '﻿' + lines.join('
-');
+ const csvContent = '\ufeff' + lines.join('\r\n');
  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
  const safeShop = data.shopName.replace(/[\/:*?"<>|]/g, '_');
  triggerBlobDownload(blob, `สรุปยอดขาย_${safeShop}_${data.fileTag}.csv`);
@@ -5782,7 +5781,7 @@
  document.getElementById('sum-filter-end').value = today;
  
  tables = normalizeTablesArray(tables);
- await pullCloudStateWithTimeout(3500);
+ try { await pullCloudStateWithTimeout(2000); } catch (e) {}
  tables = normalizeTablesArray(tables);
  startRealtimeStreamListener();
  
