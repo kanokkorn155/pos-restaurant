@@ -33,7 +33,7 @@
  ::-webkit-scrollbar { width: 5px; height: 5px; }
  ::-webkit-scrollbar-track { background: transparent; }
  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-
+ 
  @keyframes menuTapFlash {
  0% {
  border-color: #ea580c;
@@ -51,7 +51,7 @@
  .menu-tap-active {
  animation: menuTapFlash 0.38s ease-out;
  }
-
+ 
  .pos-split-layout {
  display: flex;
  flex-direction: column;
@@ -75,7 +75,7 @@
  .menu-tap-active {
  animation: menuTapFlash 0.38s ease-out;
  }
-
+ 
  .pos-split-layout {
  display: grid !important;
  grid-template-columns: minmax(0, 1.4fr) minmax(310px, 380px) !important;
@@ -87,14 +87,14 @@
  top: 66px;
  }
  }
-
+ 
  .receipt-paper {
  background: #ffffff;
  border: 1px dashed #cbd5e1;
  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
  font-family: 'Prompt', monospace, sans-serif;
  }
-
+ 
  @media print {
  @page {
  margin: 0mm;
@@ -130,9 +130,9 @@
  </style>
 </head>
 <body class="min-h-screen select-none">
-
+ 
  <div id="print-area" class="hidden"></div>
-
+ 
  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 -mx-3 px-3 py-2 mb-3 shadow-2xs" style="padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right));">
  <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
  <div onclick="refreshToHomeAndReload()" title="กลับหน้าแรกและรีเฟรชข้อมูล" class="flex items-center gap-2.5 cursor-pointer group active:opacity-80 transition">
@@ -154,7 +154,7 @@
  <p id="header-menu-count" class="text-[11px] text-emerald-600 font-medium mt-0.5">• พร้อมขาย (24 เมนู)</p>
  </div>
  </div>
-
+ 
  <div class="flex items-center gap-1.5 max-w-full">
  <button type="button" onclick="reloadCurrentPageOnly()" title="รีเฟรชข้อมูลล่าสุดในหน้าปัจจุบัน" class="px-2.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 hover:bg-orange-100 active:bg-orange-200 text-xs font-bold whitespace-nowrap flex items-center gap-1 shrink-0 transition">
  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -183,9 +183,9 @@
  </div>
  </div>
  </header>
-
+ 
  <main class="max-w-[1440px] mx-auto">
-
+ 
  <section id="page-pos" class="block">
  <div class="pos-split-layout">
  <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs min-w-0">
@@ -200,7 +200,7 @@
  </div>
  <div id="pos-menu-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
  </div>
-
+ 
  <div class="pos-right-panel bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs min-w-0">
  <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
  <div class="flex items-center gap-2">
@@ -209,14 +209,27 @@
  </div>
  <button type="button" onclick="clearPosCart()" class="px-2.5 py-1 rounded-xl bg-red-50 text-red-600 text-xs font-semibold active:bg-red-100">ล้างรายการ</button>
  </div>
-
+ 
  <div id="pos-cart-list" class="max-h-44 overflow-y-auto space-y-1.5 mb-2.5 pr-1"></div>
-
+ 
  <div class="flex items-baseline justify-between pt-2 border-t border-slate-100 mb-2">
  <span class="text-xs font-bold text-slate-700">ยอดรวมสุทธิ</span>
  <span id="pos-total-amount" class="text-2xl font-bold text-orange-500">฿0</span>
  </div>
+ 
+ <div class="mb-2">
+ <div class="text-[11px] font-bold text-slate-600 mb-1">ช่องทางชำระเงิน</div>
+ <div class="grid grid-cols-2 gap-2">
+ <button type="button" id="pos-pay-btn-cash" onclick="setPosPaymentMethod('cash')" class="py-2 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+ <span>💵 เงินสด</span>
+ </button>
+ <button type="button" id="pos-pay-btn-transfer" onclick="setPosPaymentMethod('transfer')" class="py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+ <span>📱 โอนเงิน / QR</span>
+ </button>
+ </div>
+ </div>
 
+ <div id="pos-cash-input-area">
  <div class="grid grid-cols-2 gap-2 mb-2">
  <div class="bg-slate-50 border-2 border-slate-300 rounded-xl px-2.5 py-1.5">
  <div class="text-[10px] text-slate-500 font-semibold">รับเงินสด (บาท)</div>
@@ -227,23 +240,23 @@
  <div id="pos-change-display" class="text-lg font-bold text-red-500 text-right">฿0</div>
  </div>
  </div>
-
+ 
  <div class="grid grid-cols-4 gap-1.5 mb-2">
  <button type="button" onclick="pressPosCashDigit('1')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">1</button>
  <button type="button" onclick="pressPosCashDigit('2')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">2</button>
  <button type="button" onclick="pressPosCashDigit('3')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">3</button>
  <button type="button" onclick="setPosExactCash()" class="py-2 rounded-xl bg-slate-900 text-white font-bold text-xs active:bg-slate-800 shadow-2xs">พอดี</button>
-
+ 
  <button type="button" onclick="pressPosCashDigit('4')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">4</button>
  <button type="button" onclick="pressPosCashDigit('5')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">5</button>
  <button type="button" onclick="pressPosCashDigit('6')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">6</button>
  <button type="button" onclick="addPosCash(100)" class="py-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 font-bold text-xs active:bg-orange-100">+100</button>
-
+ 
  <button type="button" onclick="pressPosCashDigit('7')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">7</button>
  <button type="button" onclick="pressPosCashDigit('8')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">8</button>
  <button type="button" onclick="pressPosCashDigit('9')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">9</button>
  <button type="button" onclick="addPosCash(500)" class="py-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 font-bold text-xs active:bg-orange-100">+500</button>
-
+ 
  <button type="button" onclick="clearPosCash()" class="py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 font-bold text-xs active:bg-red-100">C</button>
  <button type="button" onclick="pressPosCashDigit('0')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">0</button>
  <button type="button" onclick="backspacePosCash()" class="py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs active:bg-slate-200 flex items-center justify-center">
@@ -251,12 +264,19 @@
  </button>
  <button type="button" onclick="addPosCash(1000)" class="py-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 font-bold text-xs active:bg-orange-100">+1000</button>
  </div>
+ </div>
 
-
+ <div id="pos-transfer-info-area" class="hidden mb-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
+ <div class="text-xs font-bold text-blue-800">รับชำระผ่านการโอนเงิน / สแกน QR</div>
+ <div class="text-[11px] text-blue-600 mt-0.5">ยอดโอนพอดีตามยอดรวมสุทธิ (ไม่ต้องทอนเงิน)</div>
+ <div id="pos-transfer-qr-box" class="mt-2 flex justify-center"></div>
+ </div>
+ 
+ 
  <div id="pos-cash-warning" class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold text-center">
  กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿0)
  </div>
-
+ 
  <div class="grid grid-cols-2 gap-2">
  <button type="button" id="pos-checkout-btn" onclick="openCheckoutPreview('pos')" disabled class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-2xs disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed active:bg-emerald-700 transition">
  ตรวจสอบบิล / คิดเงิน
@@ -268,7 +288,7 @@
  </div>
  </div>
  </section>
-
+ 
  <section id="page-tables" class="hidden">
  <div id="tables-grid-view">
  <div class="bg-white rounded-2xl border border-slate-200 p-3.5 mb-3 shadow-2xs flex flex-wrap items-center justify-between gap-2">
@@ -281,7 +301,7 @@
  </div>
  <div id="tables-card-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
  </div>
-
+ 
  <div id="table-order-view" class="hidden">
  <div class="bg-slate-900 text-white rounded-2xl px-3.5 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
  <div class="flex items-center gap-3">
@@ -294,7 +314,7 @@
  บันทึกออเดอร์เข้าโต๊ะ
  </button>
  </div>
-
+ 
  <div class="pos-split-layout">
  <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs min-w-0">
  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -308,7 +328,7 @@
  </div>
  <div id="table-menu-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
  </div>
-
+ 
  <div class="pos-right-panel bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs min-w-0">
  <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
  <div class="flex items-center gap-2">
@@ -317,14 +337,27 @@
  </div>
  <button type="button" onclick="clearCurrentTableOrder()" class="px-2.5 py-1 rounded-xl bg-red-50 text-red-600 text-xs font-semibold active:bg-red-100">ล้างโต๊ะ</button>
  </div>
-
+ 
  <div id="table-cart-list" class="max-h-40 overflow-y-auto space-y-1.5 mb-2.5 pr-1"></div>
-
+ 
  <div class="flex items-baseline justify-between pt-2 border-t border-slate-100 mb-2">
  <span class="text-xs font-bold text-slate-700">ยอดรวมสุทธิ</span>
  <span id="table-total-amount" class="text-2xl font-bold text-orange-500">฿0</span>
  </div>
+ 
+ <div class="mb-2">
+ <div class="text-[11px] font-bold text-slate-600 mb-1">ช่องทางชำระเงิน</div>
+ <div class="grid grid-cols-2 gap-2">
+ <button type="button" id="table-pay-btn-cash" onclick="setTablePaymentMethod('cash')" class="py-2 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+ <span>💵 เงินสด</span>
+ </button>
+ <button type="button" id="table-pay-btn-transfer" onclick="setTablePaymentMethod('transfer')" class="py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+ <span>📱 โอนเงิน / QR</span>
+ </button>
+ </div>
+ </div>
 
+ <div id="table-cash-input-area">
  <div class="grid grid-cols-2 gap-2 mb-2">
  <div class="bg-slate-50 border-2 border-slate-300 rounded-xl px-2.5 py-1.5">
  <div class="text-[10px] text-slate-500 font-semibold">รับเงินสด (บาท)</div>
@@ -335,23 +368,23 @@
  <div id="table-change-display" class="text-lg font-bold text-red-500 text-right">฿0</div>
  </div>
  </div>
-
+ 
  <div class="grid grid-cols-4 gap-1.5 mb-2">
  <button type="button" onclick="pressTableCashDigit('1')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">1</button>
  <button type="button" onclick="pressTableCashDigit('2')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">2</button>
  <button type="button" onclick="pressTableCashDigit('3')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">3</button>
  <button type="button" onclick="setTableExactCash()" class="py-2 rounded-xl bg-slate-900 text-white font-bold text-xs active:bg-slate-800 shadow-2xs">พอดี</button>
-
+ 
  <button type="button" onclick="pressTableCashDigit('4')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">4</button>
  <button type="button" onclick="pressTableCashDigit('5')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">5</button>
  <button type="button" onclick="pressTableCashDigit('6')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">6</button>
  <button type="button" onclick="addTableCash(100)" class="py-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 font-bold text-xs active:bg-orange-100">+100</button>
-
+ 
  <button type="button" onclick="pressTableCashDigit('7')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">7</button>
  <button type="button" onclick="pressTableCashDigit('8')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">8</button>
  <button type="button" onclick="pressTableCashDigit('9')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">9</button>
  <button type="button" onclick="addTableCash(500)" class="py-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 font-bold text-xs active:bg-orange-100">+500</button>
-
+ 
  <button type="button" onclick="clearTableCash()" class="py-2 rounded-xl bg-red-50 border border-red-200 text-red-600 font-bold text-xs active:bg-red-100">C</button>
  <button type="button" onclick="pressTableCashDigit('0')" class="py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-800 active:bg-slate-100 shadow-2xs">0</button>
  <button type="button" onclick="backspaceTableCash()" class="py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs active:bg-slate-200 flex items-center justify-center">
@@ -359,11 +392,18 @@
  </button>
  <button type="button" onclick="addTableCash(1000)" class="py-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 font-bold text-xs active:bg-orange-100">+1000</button>
  </div>
+ </div>
 
+ <div id="table-transfer-info-area" class="hidden mb-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
+ <div class="text-xs font-bold text-blue-800">รับชำระผ่านการโอนเงิน / สแกน QR</div>
+ <div class="text-[11px] text-blue-600 mt-0.5">ยอดโอนพอดีตามยอดรวมสุทธิ (ไม่ต้องทอนเงิน)</div>
+ <div id="table-transfer-qr-box" class="mt-2 flex justify-center"></div>
+ </div>
+ 
  <div id="table-cash-warning" class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold text-center">
  กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿0)
  </div>
-
+ 
  <div class="grid grid-cols-3 gap-1.5">
  <button type="button" onclick="saveTableOrderAndBack()" class="py-2.5 px-1 rounded-2xl bg-slate-800 text-white font-bold text-[11px] active:bg-slate-700">
  บันทึกโต๊ะ
@@ -379,7 +419,7 @@
  </div>
  </div>
  </section>
-
+ 
  <section id="page-manage" class="hidden">
  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-3">
  <button type="button" onclick="switchManageSubTab('menus')" id="subtab-btn-menus" class="py-2.5 px-3 rounded-2xl text-xs font-bold bg-slate-900 text-white shadow-2xs transition text-center">
@@ -398,7 +438,7 @@
  5. จัดการบิล
  </button>
  </div>
-
+ 
  <div id="manage-sub-menus" class="space-y-4">
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-100">
@@ -411,7 +451,7 @@
  </button>
  </div>
  </div>
-
+ 
  <div class="overflow-x-auto">
  <table class="w-full text-left border-collapse">
  <thead>
@@ -429,7 +469,7 @@
  </table>
  </div>
  </div>
-
+ 
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-100">
  <h3 class="text-base font-bold text-slate-900">จัดการหมวดหมู่อาหาร</h3>
@@ -443,7 +483,7 @@
  <div id="manage-category-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
  </div>
  </div>
-
+ 
  <div id="manage-sub-tables" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
  <h2 class="text-base font-bold text-slate-900">จัดการโต๊ะในร้าน</h2>
@@ -453,7 +493,7 @@
  </div>
  <div id="manage-table-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
  </div>
-
+ 
  <div id="manage-sub-printer" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
  <div class="lg:col-span-7 space-y-4">
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
@@ -497,25 +537,43 @@
  <button type="button" onclick="testPrintReceipt()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">ทดสอบพิมพ์ใบเสร็จ</button>
  </div>
  </div>
-
+ 
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
- <h3 class="text-sm font-bold text-slate-900 mb-3">หัวบิลและโลโก้</h3>
- <div class="mb-3">
- <label class="block text-xs font-semibold text-slate-600 mb-1.5">โลโก้ร้าน</label>
- <div class="flex items-center gap-3">
- <div id="setting-logo-preview" class="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-500 overflow-hidden shrink-0">
+ <h3 class="text-sm font-bold text-slate-900 mb-3">หัวบิลและโลโก้ (แยกอิสระ 2 ส่วน)</h3>
+ <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+ <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+ <label class="block text-xs font-bold text-slate-700 mb-1.5">1. รูปโลโก้หน้าเว็บ &amp; ไอคอนแอป</label>
+ <div class="flex items-center gap-2.5">
+ <div id="setting-logo-preview" class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[11px] font-bold text-slate-400 overflow-hidden shrink-0">
  ไม่มีรูป
  </div>
- <div class="flex flex-wrap gap-2">
- <label class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer active:bg-blue-700">
- เลือกรูปโลโก้จากเครื่อง
+ <div class="flex flex-col gap-1.5">
+ <label class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-[11px] font-bold cursor-pointer active:bg-blue-700 text-center">
+ เลือกรูปโลโก้เว็บ
  <input type="file" accept="image/*" onchange="handleLogoFileUpload(event)" class="hidden">
  </label>
- <button type="button" onclick="removeShopLogo()" class="px-3 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">ลบรูปโลโก้</button>
+ <button type="button" onclick="removeShopLogo()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold">ลบรูป</button>
  </div>
  </div>
  </div>
 
+ <div class="p-3 rounded-2xl bg-orange-50/50 border border-orange-200/80">
+ <label class="block text-xs font-bold text-slate-700 mb-1.5">2. รูปโลโก้หัวบิลใบเสร็จ (80mm)</label>
+ <div class="flex items-center gap-2.5">
+ <div id="setting-bill-logo-preview" class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[11px] font-bold text-slate-400 overflow-hidden shrink-0">
+ ไม่มีรูป
+ </div>
+ <div class="flex flex-col gap-1.5">
+ <label class="px-3 py-1.5 rounded-xl bg-orange-500 text-white text-[11px] font-bold cursor-pointer active:bg-orange-600 text-center">
+ เลือกรูปหัวบิล
+ <input type="file" accept="image/*" onchange="handleBillLogoFileUpload(event)" class="hidden">
+ </label>
+ <button type="button" onclick="removeBillLogo()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold">ลบรูป</button>
+ </div>
+ </div>
+ </div>
+ </div>
+ 
  <div class="space-y-3">
  <div>
  <label class="block text-xs font-semibold text-slate-600 mb-1">ข้อความหัวบิลหลัก (ชื่อร้าน)</label>
@@ -549,7 +607,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div class="lg:col-span-5">
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs sticky top-20">
  <h3 class="text-xs font-bold text-slate-700 mb-3 text-center">ตัวอย่างใบเสร็จ (<span id="preview-paper-label">80mm</span>)</h3>
@@ -557,7 +615,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="manage-sub-expenses" class="hidden space-y-4">
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
@@ -566,7 +624,7 @@
  + เพิ่มรายการค่าใช้จ่าย
  </button>
  </div>
-
+ 
  <div class="overflow-x-auto">
  <table class="w-full text-left border-collapse">
  <thead>
@@ -580,7 +638,7 @@
  </table>
  </div>
  </div>
-
+ 
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-100">
  <h3 class="text-base font-bold text-slate-900">สำรองและกู้คืนข้อมูล</h3>
@@ -588,7 +646,7 @@
  พื้นที่จัดเก็บ: <span id="storage-usage-text" class="font-bold text-blue-600">0 KB</span>
  </div>
  </div>
-
+ 
  <div class="flex flex-wrap items-center gap-2.5">
  <button type="button" onclick="exportAllPosData()" class="px-4 py-2.5 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold shadow-2xs">
  ดาวน์โหลดไฟล์สำรองข้อมูล (.JSON)
@@ -603,7 +661,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="manage-sub-bills" class="hidden space-y-3">
  <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
  <div class="flex flex-wrap items-center gap-2">
@@ -635,7 +693,7 @@
  <span id="manage-bills-expense-total" class="px-3 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-600">รายจ่าย: ฿0</span>
  </div>
  </div>
-
+ 
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
  <h2 class="text-base font-bold text-slate-900">จัดการบิลขายและรายการรายจ่ายทั้งหมด</h2>
@@ -658,9 +716,9 @@
  </div>
  </div>
  </div>
-
+ 
  </section>
-
+ 
  <section id="page-expense" class="hidden space-y-3">
  <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
  <div class="flex flex-wrap items-center gap-2">
@@ -676,13 +734,13 @@
  </button>
  </div>
  </div>
-
+ 
  <div id="expense-history-total-wrap" class="flex items-center gap-2">
  <span id="expense-filter-label" class="text-xs text-slate-500 font-medium">วันนี้</span>
  <span id="expense-total-badge" class="px-3.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm font-bold">รวม: ฿0</span>
  </div>
  </div>
-
+ 
  <div id="expense-view-history" class="space-y-3">
  <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
  <div class="flex flex-wrap items-center gap-2">
@@ -702,7 +760,7 @@
  </button>
  </div>
  </div>
-
+ 
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="flex items-center justify-between mb-3">
  <h2 class="text-base font-bold text-slate-900">ประวัติค่าใช้จ่าย</h2>
@@ -724,7 +782,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="expense-view-monthly" class="hidden space-y-3">
  <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
  <h2 id="monthly-summary-subtitle" class="text-base font-bold text-slate-900">สรุปยอดซื้อรายเดือน</h2>
@@ -746,7 +804,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
  <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 shadow-2xs">
  <div id="monthly-total-title" class="text-xs font-semibold text-orange-800">รวมค่าใช้จ่ายทั้งหมดในเดือน</div>
@@ -761,7 +819,7 @@
  <div id="monthly-tx-count" class="text-2xl font-bold text-emerald-400 mt-1">0 ครั้ง</div>
  </div>
  </div>
-
+ 
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="flex items-center justify-between mb-3">
  <h3 class="text-sm sm:text-base font-bold text-slate-900">ยอดซื้อแยกตามรายการ</h3>
@@ -784,7 +842,7 @@
  </div>
  </div>
  </section>
-
+ 
  <section id="page-summary" class="hidden space-y-3">
  <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
  <div class="inline-flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
@@ -797,7 +855,7 @@
  </div>
  <span id="sum-active-range-label" class="text-xs font-semibold text-slate-500">วันนี้</span>
  </div>
-
+ 
  <div id="summary-view-range" class="space-y-4">
  <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
  <div class="flex flex-wrap items-center gap-2">
@@ -817,7 +875,7 @@
  </button>
  </div>
  </div>
-
+ 
  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="text-xs text-slate-500 font-medium mb-1">ยอดขายรวม</div>
@@ -837,6 +895,23 @@
  </div>
  </div>
 
+ <div class="grid grid-cols-2 gap-3">
+ <div class="bg-white rounded-2xl border border-emerald-200/80 p-4 shadow-2xs flex items-center justify-between">
+ <div>
+ <div class="text-xs text-slate-500 font-semibold mb-1">รับเงินสด (Cash)</div>
+ <div id="sum-cash-total" class="text-xl sm:text-2xl font-bold text-emerald-600">฿0</div>
+ </div>
+ <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold">💵</div>
+ </div>
+ <div class="bg-white rounded-2xl border border-blue-200/80 p-4 shadow-2xs flex items-center justify-between">
+ <div>
+ <div class="text-xs text-slate-500 font-semibold mb-1">รับเงินโอน (Transfer / QR)</div>
+ <div id="sum-transfer-total" class="text-xl sm:text-2xl font-bold text-blue-600">฿0</div>
+ </div>
+ <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg font-bold">📱</div>
+ </div>
+ </div>
+ 
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
  <h3 class="text-base font-bold text-slate-900">สรุปยอดขายแยกตามเมนูอาหาร</h3>
@@ -860,7 +935,7 @@
  </table>
  </div>
  </div>
-
+ 
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <h3 class="text-base font-bold text-slate-900 mb-3">ประวัติการขายและใบเสร็จ</h3>
  <div class="overflow-x-auto">
@@ -870,6 +945,7 @@
  <th class="py-2.5 px-3">เลขที่บิล</th>
  <th class="py-2.5 px-3">วันที่ / เวลา</th>
  <th class="py-2.5 px-3">ประเภท/โต๊ะ</th>
+ <th class="py-2.5 px-3 text-center">ชำระโดย</th>
  <th class="py-2.5 px-3">รายการอาหาร</th>
  <th class="py-2.5 px-3 text-right">ยอดสุทธิ</th>
  <th class="py-2.5 px-3 text-center">ใบเสร็จ</th>
@@ -880,7 +956,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="summary-view-monthly" class="hidden space-y-4">
  <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
  <h2 id="sum-monthly-subtitle" class="text-base font-bold text-slate-900">สรุปยอดขายประจำเดือน</h2>
@@ -889,7 +965,7 @@
  <input type="month" id="sum-monthly-month" onchange="renderMonthlySalesSummary()" class="bg-transparent text-xs sm:text-sm font-bold text-slate-900 focus:outline-none">
  </div>
  </div>
-
+ 
  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="text-xs text-slate-500 font-medium mb-1">ยอดขายรวมประจำเดือน</div>
@@ -909,6 +985,23 @@
  </div>
  </div>
 
+ <div class="grid grid-cols-2 gap-3">
+ <div class="bg-white rounded-2xl border border-emerald-200/80 p-4 shadow-2xs flex items-center justify-between">
+ <div>
+ <div class="text-xs text-slate-500 font-semibold mb-1">รับเงินสดประจำเดือน</div>
+ <div id="sum-m-cash-total" class="text-xl sm:text-2xl font-bold text-emerald-600">฿0</div>
+ </div>
+ <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold">💵</div>
+ </div>
+ <div class="bg-white rounded-2xl border border-blue-200/80 p-4 shadow-2xs flex items-center justify-between">
+ <div>
+ <div class="text-xs text-slate-500 font-semibold mb-1">รับเงินโอนประจำเดือน</div>
+ <div id="sum-m-transfer-total" class="text-xl sm:text-2xl font-bold text-blue-600">฿0</div>
+ </div>
+ <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg font-bold">📱</div>
+ </div>
+ </div>
+ 
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
  <h3 class="text-base font-bold text-slate-900">ยอดขายแยกตามเมนูประจำเดือน</h3>
@@ -932,7 +1025,7 @@
  </table>
  </div>
  </div>
-
+ 
  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
  <div class="mb-3">
  <h3 class="text-base font-bold text-slate-900">สรุปรายวันประจำเดือน</h3>
@@ -955,7 +1048,7 @@
  </div>
  </section>
  </main>
-
+ 
  <div id="modal-qty" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
  <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-xl">
  <div class="flex items-center justify-between mb-2">
@@ -991,7 +1084,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="modal-checkout" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
  <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-xl my-auto">
  <div class="flex items-center justify-between mb-3">
@@ -1012,7 +1105,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="modal-pin" class="hidden fixed inset-0 z-[70] bg-slate-900/60 flex items-center justify-center p-4">
  <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-xl">
  <div class="flex items-center justify-between mb-1.5">
@@ -1042,7 +1135,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="modal-menu-form" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
  <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl my-auto">
  <div class="flex items-center justify-between mb-3">
@@ -1064,19 +1157,19 @@
  <input type="text" id="form-menu-price" readonly onclick="setActiveMenuPriceField('price')" placeholder="0" class="w-full px-3 py-2 rounded-xl border-2 border-orange-500 bg-slate-50 text-right font-bold text-sm text-slate-900 cursor-pointer">
  </div>
  </div>
-
+ 
  <div class="border border-orange-200 bg-orange-50/50 rounded-2xl p-3 space-y-2.5">
  <label class="flex items-center justify-between cursor-pointer">
  <span class="text-xs font-bold text-slate-900">เปิดโปรพิเศษ / ท็อปปิ้งเพิ่มเติม</span>
  <input type="checkbox" id="form-menu-promo-enabled" onchange="toggleMenuPromoPanel()" class="w-4 h-4 accent-orange-600">
  </label>
-
+ 
  <div id="form-menu-promo-panel" class="hidden space-y-2.5 pt-2 border-t border-orange-200/70">
  <div>
  <label class="block text-[11px] font-semibold text-slate-700 mb-1">ราคาพิเศษ (บาท)</label>
  <input type="text" id="form-menu-special-price" readonly onclick="setActiveMenuPriceField('special')" placeholder="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-right font-bold text-xs text-slate-900 cursor-pointer">
  </div>
-
+ 
  <div>
  <div class="flex items-center justify-between mb-1">
  <span class="text-[11px] font-semibold text-slate-700">ท็อปปิ้งเพิ่มเติม (เช่น ไข่ดาว, เพิ่มข้าว, หมูกรอบ)</span>
@@ -1091,7 +1184,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div>
  <label class="block text-xs font-semibold text-slate-600 mb-1">แป้นตัวเลขกำหนดราคา</label>
  <div class="grid grid-cols-3 gap-1.5">
@@ -1131,7 +1224,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="modal-delete-confirm" class="hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center p-4">
  <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-xl text-center">
  <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-600 font-bold text-lg flex items-center justify-center mx-auto mb-2.5">!</div>
@@ -1143,7 +1236,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="modal-table-form" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
  <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-xl">
  <h3 id="table-form-modal-title" class="font-bold text-slate-900 text-sm mb-3">เพิ่มโต๊ะใหม่</h3>
@@ -1154,14 +1247,14 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="modal-add-expense" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto" onclick="handleExpenseModalBackdropClick(event)">
  <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl my-auto">
  <div class="flex items-center justify-between mb-3">
  <h3 class="font-bold text-slate-900 text-sm">บันทึกค่าใช้จ่าย</h3>
  <button type="button" onclick="closeAddExpenseModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">X</button>
  </div>
-
+ 
  <div class="space-y-2.5">
  <div class="grid grid-cols-2 gap-2.5">
  <div>
@@ -1180,7 +1273,7 @@
  </select>
  </div>
  </div>
-
+ 
  <div class="relative" id="expense-combobox-wrapper">
  <label class="block text-xs font-semibold text-slate-600 mb-1">รายการค่าใช้จ่าย *</label>
  <div class="relative">
@@ -1193,10 +1286,10 @@
  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
  </button>
  </div>
-
+ 
  <div id="expense-title-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-slate-200 rounded-2xl shadow-lg max-h-44 overflow-y-auto divide-y divide-slate-100"></div>
  </div>
-
+ 
  <div>
  <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนเงิน (บาท) *</label>
  <input type="text" id="modal-exp-amount" readonly placeholder="0" class="w-full px-3 py-2 mb-2 rounded-xl border-2 border-orange-500 bg-slate-50 text-right text-lg font-bold text-slate-900">
@@ -1215,7 +1308,7 @@
  <button type="button" onclick="backspaceExpAmount()" class="py-2 rounded-xl bg-slate-100 border border-slate-200 font-bold text-xs text-slate-700 active:bg-slate-200">ลบ</button>
  </div>
  </div>
-
+ 
  <div class="grid grid-cols-2 gap-2 pt-1.5">
  <button type="button" onclick="closeAddExpenseModal()" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">ยกเลิก</button>
  <button type="button" onclick="saveExpenseRecord()" class="py-2.5 rounded-2xl bg-orange-500 text-white font-bold text-xs">บันทึกรายจ่าย</button>
@@ -1223,7 +1316,7 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="modal-expense-preset" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
  <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-xl">
  <h3 id="expense-preset-modal-title" class="font-bold text-slate-900 text-sm mb-3">เพิ่มรายการค่าใช้จ่าย</h3>
@@ -1249,8 +1342,8 @@
  </div>
  </div>
  </div>
-
-
+ 
+ 
  <div id="modal-menu-options" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
  <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl my-auto">
  <div class="flex items-center justify-between mb-2">
@@ -1258,32 +1351,32 @@
  <button type="button" onclick="closeMenuOptionsModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">X</button>
  </div>
  <div id="opt-modal-base-info" class="text-xs text-slate-500 mb-3"></div>
-
+ 
  <div class="space-y-3 mb-4">
  <div id="opt-size-group" class="space-y-1.5">
  <div class="text-xs font-bold text-slate-700">ระดับความพิเศษ</div>
  <div id="opt-size-choices" class="grid grid-cols-2 gap-2"></div>
  </div>
-
+ 
  <div id="opt-toppings-group" class="hidden space-y-1.5">
  <div class="text-xs font-bold text-slate-700">ท็อปปิ้งเพิ่มเติม</div>
  <div id="opt-toppings-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
  </div>
  </div>
-
+ 
  <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 mb-3">
  <span class="text-xs font-bold text-slate-600">ราคาต่อที่</span>
  <span id="opt-modal-total-unit" class="text-xl font-bold text-orange-500">฿0</span>
  </div>
-
+ 
  <div class="grid grid-cols-2 gap-2">
  <button type="button" onclick="closeMenuOptionsModal()" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">ยกเลิก</button>
  <button type="button" onclick="confirmMenuOptionsModal()" class="py-2.5 rounded-2xl bg-orange-500 active:bg-orange-600 text-white font-bold text-xs">เพิ่มลงรายการ</button>
  </div>
  </div>
  </div>
-
-
+ 
+ 
  <div id="modal-bill-preview" class="hidden fixed inset-0 z-[65] bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
  <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl my-auto">
  <div class="flex items-center justify-between mb-3">
@@ -1298,13 +1391,13 @@
  </div>
  </div>
  </div>
-
+ 
  <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
-
+ 
  <script>
  const PIN_CODE = '6346';
  const APP_BUILD_VERSION = '20261216_22';
-
+ 
  (function enforceLatestBuildVersion() {
  try {
  const storedBuild = localStorage.getItem('pos_build_version_v10');
@@ -1324,9 +1417,9 @@
  } catch (e) {}
  })();
  const FIREBASE_DB_URL = "https://aimjang-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
-
+ 
  const DEFAULT_APP_ICON_URI = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlYTU4MGMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI0MiIgcj0iMTM4IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjE2Ii8+CiAgPHBhdGggZD0iTTEzOCAyNThoMjM2YzAgNjgtNTIgMTE4LTExOCAxMThzLTExOC01MC0xMTgtMTE4eiIgZmlsbD0iI2ZmZmZmZiIvPgogIDxwYXRoIGQ9Ik0xOTYgMTY4YzAtMjIgMjQtMjggMjQtNTBtMzYgNTBjMC0yMiAyNC0yOCAyNC01MG0zNiA1MGMwLTIyIDI0LTI4IDI0LTUwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDx0ZXh0IHg9IjI1NiIgeT0iNDQ2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmZmZmIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSI2NCIgZm9udC13ZWlnaHQ9IjcwMCI+4Lit4Li04LmI4Lih4LiI4Lix4LiHPC90ZXh0Pgo8L3N2Zz4=";
-
+ 
  function syncAppIconLinks() {
  const iconHref = (settings && settings.logoImg) ? settings.logoImg : DEFAULT_APP_ICON_URI;
  const appName = (settings && settings.billHeader && settings.billHeader.trim()) ? settings.billHeader.trim() : 'อิ่มจัง POS';
@@ -1334,7 +1427,7 @@
  const favLink = document.getElementById('app-favicon-link');
  const manifestLink = document.getElementById('app-manifest-link');
  const appleTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-
+ 
  if (appleTitleMeta) appleTitleMeta.setAttribute('content', appName);
  if (appleLink) appleLink.setAttribute('href', iconHref);
  if (favLink) {
@@ -1359,7 +1452,7 @@
  } catch (e) {}
  }
  }
-
+ 
  function escapeHTML(str) {
  return String(str || '')
  .replace(/&/g, '&amp;')
@@ -1368,7 +1461,7 @@
  .replace(/"/g, '&quot;')
  .replace(/'/g, '&#39;');
  }
-
+ 
  function getTodayStr() {
  const d = new Date();
  const yyyy = d.getFullYear();
@@ -1376,7 +1469,7 @@
  const dd = String(d.getDate()).padStart(2, '0');
  return `${yyyy}-${mm}-${dd}`;
  }
-
+ 
  function getOffsetDateStr(offsetDays) {
  const d = new Date();
  d.setDate(d.getDate() + offsetDays);
@@ -1385,7 +1478,7 @@
  const dd = String(d.getDate()).padStart(2, '0');
  return `${yyyy}-${mm}-${dd}`;
  }
-
+ 
  function safeLoadStorage(key, fallback) {
  try {
  const raw = localStorage.getItem(key);
@@ -1395,11 +1488,11 @@
  return JSON.parse(JSON.stringify(fallback));
  }
  }
-
+ 
  const DEFAULT_MENUS = [];
-
+ 
  const DEFAULT_TABLES = [];
-
+ 
  const DEFAULT_SETTINGS = {
  printerName: 'VOZY G80 WiFi',
  printerIp: '172.20.10.3',
@@ -1408,12 +1501,13 @@
  paperSize: '80mm',
  autoConnect: true,
  logoImg: '',
+ billLogoImg: '',
  footerImages: [],
  billHeader: 'อิ่มจัง POS',
  billSub: 'ใบเสร็จรับเงิน / ใบกำกับภาษีอย่างย่อ\nโทร. 081-234-5678',
  billFooter: 'ขอบคุณที่อุดหนุนครับ'
  };
-
+ 
  const DEFAULT_EXPENSE_PRESETS = [
  { id: 'EP01', name: 'เนื้อหมู', category: 'วัตถุดิบอาหาร' },
  { id: 'EP02', name: 'ผักสด', category: 'วัตถุดิบอาหาร' },
@@ -1427,30 +1521,34 @@
  { id: 'EP10', name: 'ค่าแรงรายวัน', category: 'ค่าแรงพนักงาน' },
  { id: 'EP11', name: 'ถุง/กล่องใส่อาหาร', category: 'อื่นๆ' }
  ];
-
+ 
  const DEFAULT_EXPENSES = [];
-
+ 
  const DEFAULT_SALES = [];
-
+ 
  const DEFAULT_CATEGORIES = ['อาหารหลัก', 'เครื่องดื่ม', 'ของทานเล่น', 'ของหวาน'];
-
+ 
  let menus = safeLoadStorage('pos_menus_v10', DEFAULT_MENUS);
  let categories = safeLoadStorage('pos_categories_v10', DEFAULT_CATEGORIES);
  if (!Array.isArray(categories) || categories.length === 0) {
  categories = [...DEFAULT_CATEGORIES];
  }
  let tables = safeLoadStorage('pos_tables_v10', DEFAULT_TABLES);
- let settings = Object.assign({}, DEFAULT_SETTINGS, safeLoadStorage('pos_settings_v10', DEFAULT_SETTINGS));
+ const _rawLoadedSettings = safeLoadStorage('pos_settings_v10', DEFAULT_SETTINGS);
+ let settings = Object.assign({}, DEFAULT_SETTINGS, _rawLoadedSettings);
+ if (_rawLoadedSettings && _rawLoadedSettings.logoImg && !Object.prototype.hasOwnProperty.call(_rawLoadedSettings, 'billLogoImg')) {
+ settings.billLogoImg = _rawLoadedSettings.logoImg;
+ }
  if (!settings.printerIp) settings.printerIp = '172.20.10.3';
  let expensePresets = safeLoadStorage('pos_exp_presets_v10', DEFAULT_EXPENSE_PRESETS);
  let expenseHistory = safeLoadStorage('pos_expenses_v10', DEFAULT_EXPENSES);
  let salesHistory = safeLoadStorage('pos_sales_v10', DEFAULT_SALES);
-
+ 
  salesHistory = salesHistory.map(b => ({
  ...b,
  date: b.date || getTodayStr()
  }));
-
+ 
  function getOrderedCategories() {
  const base = Array.isArray(categories) && categories.length ? [...categories] : [...DEFAULT_CATEGORIES];
  const seen = new Set();
@@ -1461,7 +1559,7 @@
  return true;
  });
  }
-
+ 
  function refreshCategorySelects() {
  const orderedCats = getOrderedCategories();
  const filterSelect = document.getElementById('manage-menu-cat-filter');
@@ -1472,7 +1570,7 @@
  ).join('');
  filterSelect.value = (prevFilter === 'ทั้งหมด' || orderedCats.includes(prevFilter)) ? prevFilter : 'ทั้งหมด';
  }
-
+ 
  const formSelect = document.getElementById('form-menu-category');
  if (formSelect) {
  const prevForm = formSelect.value;
@@ -1486,37 +1584,39 @@
  }
  }
  }
-
+ 
  let posSelectedCat = 'ทั้งหมด';
  let posCart = [];
  let posCashStr = '';
-
+ let posPaymentMethod = 'cash';
+ 
  let currentTableId = null;
  let tableSelectedCat = 'ทั้งหมด';
  let tableCashStr = '';
-
+ let tablePaymentMethod = 'cash';
+ 
  let qtyModalContext = null;
  let qtyModalStr = '1';
  let qtyModalFreshInput = true;
-
+ 
  let checkoutMode = null;
  let pendingPinAction = null;
  let pinBuffer = '';
-
+ 
  let editingMenuId = null;
  let formMenuImgData = '';
  let editingTableId = null;
  let pendingDeleteTarget = null;
-
+ 
  let editingExpensePresetId = null;
  let activeExpenseStartDate = getTodayStr();
  let activeExpenseEndDate = getTodayStr();
  let currentExpenseSubView = 'history';
-
+ 
  let activeSummaryStartDate = getTodayStr();
  let activeSummaryEndDate = getTodayStr();
  let currentSummarySubView = 'range';
-
+ 
  let _lastLocalWriteTs = 0;
  let _lastResetTs = 0;
  let _cloudPushTimer = null;
@@ -1524,26 +1624,26 @@
  let _hasPendingCloudSync = false;
  let _rtStreamSource = null;
  const _deviceClientId = 'DEV-' + Math.random().toString(36).slice(2, 8);
-
+ 
  function getNormalizedFirebaseUrl() {
  const raw = (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
  if (!raw || raw.indexOf('https://') !== 0) return '';
  return raw;
  }
-
+ 
  function updateCloudSyncBadge(state) {
  const badge = document.getElementById('cloud-sync-badge');
  const dot = document.getElementById('cloud-sync-dot');
  const text = document.getElementById('cloud-sync-text');
  if (!badge || !dot || !text) return;
-
+ 
  if (!getNormalizedFirebaseUrl()) {
  badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
  dot.className = 'w-2 h-2 rounded-full bg-slate-400';
  text.textContent = 'รอใส่ลิงก์ฐานข้อมูล';
  return;
  }
-
+ 
  if (state === 'syncing') {
  badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200';
  dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
@@ -1558,7 +1658,7 @@
  text.textContent = 'เรียลไทม์ออนไลน์';
  }
  }
-
+ 
  async function flushCloudStateNow() {
  const baseUrl = getNormalizedFirebaseUrl();
  if (!baseUrl) {
@@ -1596,7 +1696,7 @@
  }, 3000);
  }
  }
-
+ 
  function pushCloudState() {
  const baseUrl = getNormalizedFirebaseUrl();
  if (!baseUrl) {
@@ -1611,9 +1711,9 @@
  flushCloudStateNow();
  }, 350);
  }
-
+ 
  let _lastAppliedResetTs = 0;
-
+ 
  async function resetAllPosDataToZero() {
  const nowTs = Date.now();
  _lastResetTs = nowTs;
@@ -1641,7 +1741,7 @@
  rerenderAllActiveViewsQuietly();
  await flushCloudStateNow();
  }
-
+ 
  async function pullCloudStateIfAvailable() {
  await pullCloudStateWithTimeout(4000);
  refreshCategorySelects();
@@ -1664,7 +1764,7 @@
  renderExpenseHistory();
  renderSummaryPage();
  }
-
+ 
  function saveAllState() {
  try {
  localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
@@ -1680,7 +1780,7 @@
  showToast('หน่วยความจำเต็ม กรุณาดาวน์โหลดไฟล์สำรองข้อมูลและลบรูปภาพบางส่วน');
  }
  }
-
+ 
  function updateStorageUsageDisplay() {
  const el = document.getElementById('storage-usage-text');
  if (!el) return;
@@ -1698,7 +1798,7 @@
  el.textContent = 'พร้อมใช้งาน';
  }
  }
-
+ 
  function exportAllPosData() {
  const backupPayload = {
  app: 'อิ่มจัง POS',
@@ -1722,7 +1822,7 @@
  URL.revokeObjectURL(url);
  showToast('ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อยแล้ว');
  }
-
+ 
  function importAllPosData(event) {
  const file = event.target.files[0];
  if (!file) return;
@@ -1759,7 +1859,7 @@
  };
  reader.readAsText(file);
  }
-
+ 
  function showToast(msg) {
  const box = document.getElementById('toast-box');
  box.textContent = msg;
@@ -1767,11 +1867,11 @@
  clearTimeout(window._toastTimer);
  window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
  }
-
+ 
  function refreshToHomeAndReload() {
  window.location.reload();
  }
-
+ 
  function getCurrentActiveTabName() {
  const visibleTab = ['pos', 'tables', 'manage', 'expense', 'summary'].find(t => {
  const el = document.getElementById('page-' + t);
@@ -1785,7 +1885,7 @@
  const fromLocal = safeLoadStorage('pos_active_tab_v10', 'pos');
  return ['pos', 'tables', 'manage', 'expense', 'summary'].includes(fromLocal) ? fromLocal : 'pos';
  }
-
+ 
  function persistActiveTab(tabName) {
  if (!['pos', 'tables', 'manage', 'expense', 'summary'].includes(tabName)) return;
  try { localStorage.setItem('pos_active_tab_v10', tabName); } catch (e) {}
@@ -1795,12 +1895,12 @@
  window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${baseHash}#pos_tab=${tabName}`);
  } catch (e) {}
  }
-
+ 
  function reloadCurrentPageOnly() {
  persistActiveTab(getCurrentActiveTabName());
  window.location.reload();
  }
-
+ 
  function switchMainTab(tabName) {
  persistActiveTab(tabName);
  ['pos', 'tables', 'manage', 'expense', 'summary'].forEach(t => {
@@ -1813,7 +1913,7 @@
  const activeBtn = document.getElementById('tab-btn-' + tabName);
  activeBtn.classList.add('bg-white', 'text-orange-600', 'shadow-2xs');
  activeBtn.classList.remove('text-slate-600');
-
+ 
  if (tabName === 'pos') {
  renderPosCategories();
  renderPosMenuGrid();
@@ -1837,7 +1937,7 @@
  switchSummarySubView(currentSummarySubView);
  }
  }
-
+ 
  function getPastelStyle(category) {
  const ordered = getOrderedCategories();
  const idx = ordered.indexOf(category);
@@ -1852,7 +1952,7 @@
  ];
  return palettes[(Math.max(0, idx)) % palettes.length];
  }
-
+ 
  function getMenuVisualHTML(menu, heightClass = 'h-14') {
  if (menu.img) {
  return `<div class="${heightClass} w-full rounded-xl overflow-hidden bg-slate-100 mb-1.5">
@@ -1865,7 +1965,7 @@
  <span class="text-sm font-bold tracking-wide">${shortText}</span>
  </div>`;
  }
-
+ 
  function renderPosCategories() {
  const ordered = getOrderedCategories();
  if (posSelectedCat !== 'ทั้งหมด' && !ordered.includes(posSelectedCat)) {
@@ -1878,13 +1978,13 @@
  return `<button type="button" onclick="selectPosCat('${escapeHTML(c)}')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 active:bg-slate-200'}">${escapeHTML(c)}</button>`;
  }).join('');
  }
-
+ 
  function selectPosCat(cat) {
  posSelectedCat = cat;
  renderPosCategories();
  renderPosMenuGrid();
  }
-
+ 
  function buildMenuCardHTML(m, mode) {
  const isTable = mode === 'table';
  const cardAttr = isTable ? `data-table-menu-card="${m.id}"` : `data-pos-menu-card="${m.id}"`;
@@ -1903,12 +2003,12 @@
  </div>
  `;
  }
-
+ 
  function renderGroupedMenuGrid(filteredMenus, selectedCat, mode) {
  if (!filteredMenus.length) {
  return `<div class="text-center py-10 text-xs text-slate-400">ไม่พบรายการเมนูที่ค้นหา</div>`;
  }
-
+ 
  const orderedCats = getOrderedCategories();
  const extraCats = [];
  filteredMenus.forEach(m => {
@@ -1916,11 +2016,11 @@
  extraCats.push(m.category);
  }
  });
-
+ 
  const catsToRender = selectedCat === 'ทั้งหมด'
  ? [...orderedCats, ...extraCats]
  : [selectedCat];
-
+ 
  const sectionsHTML = catsToRender.map(cat => {
  const itemsInCat = filteredMenus.filter(m => m.category === cat);
  if (!itemsInCat.length) return '';
@@ -1937,10 +2037,10 @@
  </div>
  `;
  }).filter(Boolean).join('');
-
+ 
  return sectionsHTML || `<div class="text-center py-10 text-xs text-slate-400">ไม่พบรายการเมนูในหมวดหมู่นี้</div>`;
  }
-
+ 
  function renderPosMenuGrid() {
  const kw = document.getElementById('pos-search-input').value.trim().toLowerCase();
  const filtered = menus.filter(m => m.active && (posSelectedCat === 'ทั้งหมด' || m.category === posSelectedCat) && m.name.toLowerCase().includes(kw));
@@ -1948,7 +2048,7 @@
  grid.className = 'block';
  grid.innerHTML = renderGroupedMenuGrid(filtered, posSelectedCat, 'pos');
  }
-
+ 
  function triggerMenuCardFeedback(el, selector) {
  const card = el || (selector ? document.querySelector(selector) : null);
  if (!card) return;
@@ -1956,18 +2056,18 @@
  void card.offsetWidth;
  card.classList.add('menu-tap-active');
  }
-
+ 
  function menuHasOptions(menu) {
  if (!menu || !menu.promoEnabled) return false;
  const hasSpecial = Number(menu.specialPrice || 0) > 0;
  const hasToppings = Array.isArray(menu.toppings) && menu.toppings.length > 0;
  return hasSpecial || hasToppings;
  }
-
+ 
  function getCartItemKey(item) {
  return `${item.menuId}__${item.optionKey || 'ธรรมดา'}__${Number(item.unitPrice || 0)}`;
  }
-
+ 
  function addConfiguredItemToPos(menuId, qty, optionKey, optionLabel, unitPrice) {
  const key = `${menuId}__${optionKey || 'ธรรมดา'}__${Number(unitPrice || 0)}`;
  const existing = posCart.find(item => getCartItemKey(item) === key);
@@ -1975,7 +2075,7 @@
  else posCart.push({ menuId, qty, optionKey: optionKey || 'ธรรมดา', optionLabel: optionLabel || '', unitPrice: Number(unitPrice || 0) });
  renderPosCart();
  }
-
+ 
  function addToPosCart(menuId, qty, cardEl) {
  triggerMenuCardFeedback(cardEl, `[data-pos-menu-card="${menuId}"]`);
  const menu = menus.find(m => m.id === menuId);
@@ -1985,7 +2085,7 @@
  }
  addConfiguredItemToPos(menuId, qty, 'ธรรมดา', '', menu ? menu.price : 0);
  }
-
+ 
  function changePosCartQty(itemKey, delta) {
  const idx = posCart.findIndex(item => getCartItemKey(item) === itemKey);
  if (idx === -1) return;
@@ -1993,18 +2093,24 @@
  if (posCart[idx].qty <= 0) posCart.splice(idx, 1);
  renderPosCart();
  }
-
+ 
  function clearPosCart() {
  posCart = [];
  posCashStr = '';
+ posPaymentMethod = 'cash';
  renderPosCart();
  }
 
+ function setPosPaymentMethod(method) {
+ posPaymentMethod = method === 'transfer' ? 'transfer' : 'cash';
+ renderPosCart();
+ }
+ 
  function renderPosCart() {
  const listEl = document.getElementById('pos-cart-list');
  let totalQty = 0;
  let totalAmount = 0;
-
+ 
  if (!posCart.length) {
  listEl.innerHTML = `<div class="text-center py-5 text-xs text-slate-400">ยังไม่มีรายการสั่งซื้อ</div>`;
  } else {
@@ -2033,27 +2139,53 @@
  `;
  }).join('');
  }
-
+ 
  document.getElementById('pos-header-qty-badge').textContent = totalQty;
  document.getElementById('pos-total-amount').textContent = `฿${totalAmount.toLocaleString()}`;
+ 
+ const isTransfer = posPaymentMethod === 'transfer';
+ const btnCash = document.getElementById('pos-pay-btn-cash');
+ const btnTrans = document.getElementById('pos-pay-btn-transfer');
+ const cashArea = document.getElementById('pos-cash-input-area');
+ const transArea = document.getElementById('pos-transfer-info-area');
+ if (btnCash && btnTrans) {
+ btnCash.className = !isTransfer
+ ? 'py-2 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition'
+ : 'py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition';
+ btnTrans.className = isTransfer
+ ? 'py-2 px-2 rounded-xl border-2 border-blue-500 bg-blue-50 text-blue-800 font-bold text-xs flex items-center justify-center gap-1.5 transition'
+ : 'py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition';
+ }
+ if (cashArea) cashArea.classList.toggle('hidden', isTransfer);
+ if (transArea) {
+ transArea.classList.toggle('hidden', !isTransfer);
+ const qrBox = document.getElementById('pos-transfer-qr-box');
+ if (qrBox && isTransfer) {
+ if (Array.isArray(settings.footerImages) && settings.footerImages.length > 0) {
+ qrBox.innerHTML = `<img src="${settings.footerImages[0]}" alt="QR โอนเงิน" class="w-28 h-28 object-contain rounded-lg border border-blue-200 bg-white p-1">`;
+ } else {
+ qrBox.innerHTML = '';
+ }
+ }
+ }
 
- const cash = parseInt(posCashStr || '0', 10);
- const change = Math.max(0, cash - totalAmount);
+ const cash = isTransfer ? totalAmount : parseInt(posCashStr || '0', 10);
+ const change = isTransfer ? 0 : Math.max(0, cash - totalAmount);
  document.getElementById('pos-cash-display').textContent = cash.toLocaleString();
  const changeEl = document.getElementById('pos-change-display');
  changeEl.textContent = `฿${change.toLocaleString()}`;
  changeEl.className = change > 0 ? 'text-lg font-bold text-emerald-600 text-right' : 'text-lg font-bold text-red-500 text-right';
-
+ 
  const warnEl = document.getElementById('pos-cash-warning');
  const btnEl = document.getElementById('pos-checkout-btn');
  const quickPrintBtnEl = document.getElementById('pos-quick-print-btn');
-
+ 
  if (totalAmount === 0) {
  warnEl.classList.remove('hidden');
- warnEl.textContent = 'กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿0)';
+ warnEl.textContent = isTransfer ? 'กรุณาเลือกรายการอาหารก่อนรับโอนเงิน' : 'กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿0)';
  btnEl.disabled = true;
  if (quickPrintBtnEl) quickPrintBtnEl.disabled = true;
- } else if (cash < totalAmount) {
+ } else if (!isTransfer && cash < totalAmount) {
  warnEl.classList.remove('hidden');
  warnEl.textContent = `กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿${totalAmount.toLocaleString()})`;
  btnEl.disabled = true;
@@ -2064,7 +2196,7 @@
  if (quickPrintBtnEl) quickPrintBtnEl.disabled = false;
  }
  }
-
+ 
  function pressPosCashDigit(d) {
  if (posCashStr.length >= 7) return;
  posCashStr = (posCashStr === '0' ? d : posCashStr + d);
@@ -2077,7 +2209,7 @@
  const m = menus.find(x => x.id === it.menuId);
  return m ? Number(m.price || 0) : 0;
  }
-
+ 
  function setPosExactCash() {
  const total = posCart.reduce((sum, it) => sum + (getCartItemUnitPrice(it) * it.qty), 0);
  posCashStr = total > 0 ? String(total) : '';
@@ -2088,14 +2220,14 @@
  posCashStr = String(cur + amt);
  renderPosCart();
  }
-
+ 
  function updateActiveTablesBadge() {
  const busyTables = tables.filter(t => t.items && t.items.length > 0);
  const emptyCount = tables.length - busyTables.length;
  const pendingSum = busyTables.reduce((sum, t) => {
  return sum + t.items.reduce((s, it) => s + (getCartItemUnitPrice(it) * it.qty), 0);
  }, 0);
-
+ 
  document.getElementById('active-tables-badge').textContent = busyTables.length;
  const eEl = document.getElementById('count-empty-tables');
  const bEl = document.getElementById('count-busy-tables');
@@ -2104,18 +2236,18 @@
  if (bEl) bEl.textContent = busyTables.length;
  if (pEl) pEl.textContent = `฿${pendingSum.toLocaleString()}`;
  }
-
+ 
  function renderTablesGrid() {
  updateActiveTablesBadge();
  document.getElementById('tables-grid-view').classList.remove('hidden');
  document.getElementById('table-order-view').classList.add('hidden');
-
+ 
  const grid = document.getElementById('tables-card-grid');
  grid.innerHTML = tables.map(t => {
  const total = t.items.reduce((sum, it) => sum + (getCartItemUnitPrice(it) * it.qty), 0);
  const qty = t.items.reduce((sum, it) => sum + it.qty, 0);
  const hasOrder = qty > 0;
-
+ 
  if (!hasOrder) {
  return `
  <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-col justify-between shadow-2xs">
@@ -2132,12 +2264,12 @@
  </div>
  `;
  }
-
+ 
  const itemsText = t.items.map(it => {
  const m = menus.find(x => x.id === it.menuId);
  return m ? `${escapeHTML(m.name)} x${it.qty}` : '';
  }).filter(Boolean).join(', ');
-
+ 
  return `
  <div class="bg-white rounded-2xl border-2 border-orange-400 p-3.5 flex flex-col justify-between shadow-2xs">
  <div>
@@ -2167,35 +2299,36 @@
  `;
  }).join('');
  }
-
+ 
  function openTableOrderView(tableId) {
  currentTableId = tableId;
  tableCashStr = '';
+ tablePaymentMethod = 'cash';
  const table = tables.find(t => t.id === tableId);
  if (!table) return;
-
+ 
  document.getElementById('tables-grid-view').classList.add('hidden');
  document.getElementById('table-order-view').classList.remove('hidden');
  document.getElementById('selected-table-title').textContent = table.name;
  document.getElementById('table-cart-header').textContent = `รายการของ ${table.name}`;
-
+ 
  renderTableCategories();
  renderTableMenuGrid();
  renderTableCart();
  }
-
+ 
  function backToTablesGrid() {
  currentTableId = null;
  renderTablesGrid();
  }
-
+ 
  function saveTableOrderAndBack() {
  saveAllState();
  updateActiveTablesBadge();
  showToast('บันทึกออเดอร์เข้าโต๊ะเรียบร้อยแล้ว');
  backToTablesGrid();
  }
-
+ 
  function renderTableCategories() {
  const ordered = getOrderedCategories();
  if (tableSelectedCat !== 'ทั้งหมด' && !ordered.includes(tableSelectedCat)) {
@@ -2208,13 +2341,13 @@
  return `<button type="button" onclick="selectTableCat('${escapeHTML(c)}')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}">${escapeHTML(c)}</button>`;
  }).join('');
  }
-
+ 
  function selectTableCat(cat) {
  tableSelectedCat = cat;
  renderTableCategories();
  renderTableMenuGrid();
  }
-
+ 
  function renderTableMenuGrid() {
  const kw = document.getElementById('table-search-input').value.trim().toLowerCase();
  const filtered = menus.filter(m => m.active && (tableSelectedCat === 'ทั้งหมด' || m.category === tableSelectedCat) && m.name.toLowerCase().includes(kw));
@@ -2222,7 +2355,7 @@
  grid.className = 'block';
  grid.innerHTML = renderGroupedMenuGrid(filtered, tableSelectedCat, 'table');
  }
-
+ 
  function addConfiguredItemToTable(menuId, qty, optionKey, optionLabel, unitPrice) {
  const table = tables.find(t => t.id === currentTableId);
  if (!table) return;
@@ -2234,7 +2367,7 @@
  updateActiveTablesBadge();
  renderTableCart();
  }
-
+ 
  function addToTableCart(menuId, qty, cardEl) {
  triggerMenuCardFeedback(cardEl, `[data-table-menu-card="${menuId}"]`);
  const menu = menus.find(m => m.id === menuId);
@@ -2244,7 +2377,7 @@
  }
  addConfiguredItemToTable(menuId, qty, 'ธรรมดา', '', menu ? menu.price : 0);
  }
-
+ 
  function changeTableCartQty(itemKey, delta) {
  const table = tables.find(t => t.id === currentTableId);
  if (!table) return;
@@ -2256,24 +2389,30 @@
  updateActiveTablesBadge();
  renderTableCart();
  }
-
+ 
  function clearCurrentTableOrder() {
  const table = tables.find(t => t.id === currentTableId);
  if (!table) return;
  table.items = [];
  tableCashStr = '';
+ tablePaymentMethod = 'cash';
  saveAllState();
  updateActiveTablesBadge();
  renderTableCart();
  }
 
+ function setTablePaymentMethod(method) {
+ tablePaymentMethod = method === 'transfer' ? 'transfer' : 'cash';
+ renderTableCart();
+ }
+ 
  function renderTableCart() {
  const table = tables.find(t => t.id === currentTableId);
  if (!table) return;
  const listEl = document.getElementById('table-cart-list');
  let totalQty = 0;
  let totalAmount = 0;
-
+ 
  if (!table.items.length) {
  listEl.innerHTML = `<div class="text-center py-5 text-xs text-slate-400">ยังไม่มีรายการอาหารในโต๊ะนี้</div>`;
  } else {
@@ -2302,27 +2441,53 @@
  `;
  }).join('');
  }
-
+ 
  document.getElementById('table-header-qty-badge').textContent = totalQty;
  document.getElementById('table-total-amount').textContent = `฿${totalAmount.toLocaleString()}`;
+ 
+ const isTransfer = tablePaymentMethod === 'transfer';
+ const btnCash = document.getElementById('table-pay-btn-cash');
+ const btnTrans = document.getElementById('table-pay-btn-transfer');
+ const cashArea = document.getElementById('table-cash-input-area');
+ const transArea = document.getElementById('table-transfer-info-area');
+ if (btnCash && btnTrans) {
+ btnCash.className = !isTransfer
+ ? 'py-2 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition'
+ : 'py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition';
+ btnTrans.className = isTransfer
+ ? 'py-2 px-2 rounded-xl border-2 border-blue-500 bg-blue-50 text-blue-800 font-bold text-xs flex items-center justify-center gap-1.5 transition'
+ : 'py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition';
+ }
+ if (cashArea) cashArea.classList.toggle('hidden', isTransfer);
+ if (transArea) {
+ transArea.classList.toggle('hidden', !isTransfer);
+ const qrBox = document.getElementById('table-transfer-qr-box');
+ if (qrBox && isTransfer) {
+ if (Array.isArray(settings.footerImages) && settings.footerImages.length > 0) {
+ qrBox.innerHTML = `<img src="${settings.footerImages[0]}" alt="QR โอนเงิน" class="w-28 h-28 object-contain rounded-lg border border-blue-200 bg-white p-1">`;
+ } else {
+ qrBox.innerHTML = '';
+ }
+ }
+ }
 
- const cash = parseInt(tableCashStr || '0', 10);
- const change = Math.max(0, cash - totalAmount);
+ const cash = isTransfer ? totalAmount : parseInt(tableCashStr || '0', 10);
+ const change = isTransfer ? 0 : Math.max(0, cash - totalAmount);
  document.getElementById('table-cash-display').textContent = cash.toLocaleString();
  const changeEl = document.getElementById('table-change-display');
  changeEl.textContent = `฿${change.toLocaleString()}`;
  changeEl.className = change > 0 ? 'text-lg font-bold text-emerald-600 text-right' : 'text-lg font-bold text-red-500 text-right';
-
+ 
  const warnEl = document.getElementById('table-cash-warning');
  const btnEl = document.getElementById('table-checkout-btn');
  const tableQuickPrintBtn = document.getElementById('table-quick-print-btn');
-
+ 
  if (totalAmount === 0) {
  warnEl.classList.remove('hidden');
- warnEl.textContent = 'กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿0)';
+ warnEl.textContent = isTransfer ? 'กรุณาเลือกรายการอาหารก่อนรับโอนเงิน' : 'กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿0)';
  btnEl.disabled = true;
  if (tableQuickPrintBtn) tableQuickPrintBtn.disabled = true;
- } else if (cash < totalAmount) {
+ } else if (!isTransfer && cash < totalAmount) {
  warnEl.classList.remove('hidden');
  warnEl.textContent = `กรุณาระบุจำนวนเงินที่รับมา (ยอดรวม ฿${totalAmount.toLocaleString()})`;
  btnEl.disabled = true;
@@ -2333,7 +2498,7 @@
  if (tableQuickPrintBtn) tableQuickPrintBtn.disabled = false;
  }
  }
-
+ 
  function pressTableCashDigit(d) {
  if (tableCashStr.length >= 7) return;
  tableCashStr = (tableCashStr === '0' ? d : tableCashStr + d);
@@ -2353,25 +2518,25 @@
  tableCashStr = String(cur + amt);
  renderTableCart();
  }
-
+ 
  let pendingOptionSelection = null;
-
+ 
  function openMenuOptionsModal(target, menuId, qty) {
  const menu = menus.find(m => m.id === menuId);
  if (!menu) return;
  const hasSpecial = Number(menu.specialPrice || 0) > 0;
  const toppings = Array.isArray(menu.toppings) ? menu.toppings : [];
-
+ 
  pendingOptionSelection = {
  target,
  menuId,
  qty: qty || 1,
  selectedSize: 'normal'
  };
-
+ 
  document.getElementById('opt-modal-title').textContent = menu.name;
  document.getElementById('opt-modal-base-info').textContent = `ราคาธรรมดา ฿${menu.price}`;
-
+ 
  const sizeChoices = document.getElementById('opt-size-choices');
  if (hasSpecial) {
  sizeChoices.className = 'grid grid-cols-2 gap-2';
@@ -2391,7 +2556,7 @@
  </button>
  `;
  }
-
+ 
  const toppingsGroup = document.getElementById('opt-toppings-group');
  const toppingsList = document.getElementById('opt-toppings-list');
  if (toppings.length > 0) {
@@ -2409,11 +2574,11 @@
  toppingsGroup.classList.add('hidden');
  toppingsList.innerHTML = '';
  }
-
+ 
  updateMenuOptionsPreview();
  document.getElementById('modal-menu-options').classList.remove('hidden');
  }
-
+ 
  function selectMenuOptionSize(sizeType) {
  if (!pendingOptionSelection) return;
  pendingOptionSelection.selectedSize = sizeType;
@@ -2431,20 +2596,20 @@
  }
  updateMenuOptionsPreview();
  }
-
+ 
  function computeSelectedOptionDetails(menu) {
  const isSpecial = pendingOptionSelection?.selectedSize === 'special' && Number(menu.specialPrice || 0) > 0;
  let unitPrice = isSpecial ? Number(menu.specialPrice) : Number(menu.price || 0);
  const labels = [];
  const keys = [];
-
+ 
  if (isSpecial) {
  labels.push(`พิเศษ ฿${Number(menu.specialPrice)}`);
  keys.push('พิเศษ');
  } else {
  keys.push('ธรรมดา');
  }
-
+ 
  const toppings = Array.isArray(menu.toppings) ? menu.toppings : [];
  document.querySelectorAll('.opt-topping-cb').forEach(cb => {
  if (cb.checked) {
@@ -2458,14 +2623,14 @@
  }
  }
  });
-
+ 
  return {
  unitPrice,
  optionKey: keys.join('+') || 'ธรรมดา',
  optionLabel: labels.join(', ')
  };
  }
-
+ 
  function updateMenuOptionsPreview() {
  if (!pendingOptionSelection) return;
  const menu = menus.find(m => m.id === pendingOptionSelection.menuId);
@@ -2473,12 +2638,12 @@
  const info = computeSelectedOptionDetails(menu);
  document.getElementById('opt-modal-total-unit').textContent = `฿${info.unitPrice.toLocaleString()}`;
  }
-
+ 
  function closeMenuOptionsModal() {
  document.getElementById('modal-menu-options').classList.add('hidden');
  pendingOptionSelection = null;
  }
-
+ 
  function confirmMenuOptionsModal() {
  if (!pendingOptionSelection) return;
  const { target, menuId, qty } = pendingOptionSelection;
@@ -2492,7 +2657,7 @@
  addConfiguredItemToTable(menuId, qty, info.optionKey, info.optionLabel, info.unitPrice);
  }
  }
-
+ 
  function openQtyModal(target, menuIdOrKey, mode) {
  let unitPrice = 0;
  let displayName = '';
@@ -2520,19 +2685,19 @@
  updateQtyModalDisplay();
  document.getElementById('modal-qty').classList.remove('hidden');
  }
-
+ 
  function closeQtyModal() {
  document.getElementById('modal-qty').classList.add('hidden');
  qtyModalContext = null;
  }
-
+ 
  function updateQtyModalDisplay() {
  const unitP = Number(qtyModalContext?.unitPrice || 0);
  const qty = parseInt(qtyModalStr || '0', 10);
  document.getElementById('qty-modal-value').textContent = qty;
  document.getElementById('qty-modal-subtotal').textContent = `รวม ฿${(unitP * qty).toLocaleString()}`;
  }
-
+ 
  function pressQtyDigit(d) {
  if (qtyModalFreshInput) {
  qtyModalStr = d;
@@ -2550,7 +2715,7 @@
  qtyModalStr = qtyModalStr.slice(0, -1) || '0';
  updateQtyModalDisplay();
  }
-
+ 
  function confirmQtyModal() {
  if (!qtyModalContext) return;
  const qty = parseInt(qtyModalStr || '0', 10);
@@ -2580,25 +2745,31 @@
  }
  closeQtyModal();
  }
+ 
+ function getEffectiveBillLogoSrc() {
+ if (typeof settings.billLogoImg === 'string') return settings.billLogoImg;
+ return settings.logoImg || '';
+ }
 
  function buildReceiptHTML(billObj) {
- const logoHTML = settings.logoImg
- ? `<img src="${settings.logoImg}" alt="Logo" class="w-14 h-14 object-contain mx-auto mb-1.5 rounded-lg">`
+ const activeBillLogo = getEffectiveBillLogoSrc();
+ const logoHTML = activeBillLogo
+ ? `<div class="pt-0.5 pb-3.5 flex justify-center"><img src="${activeBillLogo}" alt="Bill Logo" class="w-24 h-24 max-w-[140px] max-h-24 object-contain mx-auto rounded-lg"></div>`
  : '';
  const subLines = escapeHTML(settings.billSub || '').replace(/\n/g, '<br>');
  const footerLines = escapeHTML(settings.billFooter || '').replace(/\n/g, '<br>');
-
+ 
  const rowsHTML = billObj.items.map(it => `
  <div class="flex justify-between gap-2 py-0.5">
  <span class="truncate flex-1">${escapeHTML(it.name)} x${it.qty}</span>
  <span class="font-semibold shrink-0">฿${(it.price * it.qty).toLocaleString()}</span>
  </div>
  `).join('');
-
+ 
  return `
- <div class="text-center border-b border-dashed border-slate-300 pb-2 mb-2">
+ <div class="text-center border-b border-dashed border-slate-300 pt-1 pb-2.5 mb-2">
  ${logoHTML}
- <div class="font-bold text-sm text-slate-900">${escapeHTML(settings.billHeader)}</div>
+ <div class="font-bold text-base text-slate-900 tracking-tight">${escapeHTML(settings.billHeader)}</div>
  <div class="text-[11px] text-slate-500 leading-snug mt-0.5">${subLines}</div>
  </div>
  <div class="flex justify-between text-[11px] text-slate-500 mb-2">
@@ -2613,6 +2784,12 @@
  <span>ยอดสุทธิ</span>
  <span>฿${billObj.total.toLocaleString()}</span>
  </div>
+ ${billObj.paymentMethod === 'transfer' ? `
+ <div class="flex justify-between font-bold text-blue-700">
+ <span>ช่องทางชำระเงิน</span>
+ <span>โอนเงิน / QR</span>
+ </div>
+ ` : `
  <div class="flex justify-between text-slate-600">
  <span>รับเงินสด</span>
  <span>฿${billObj.cash.toLocaleString()}</span>
@@ -2621,6 +2798,7 @@
  <span>เงินทอน</span>
  <span>฿${billObj.change.toLocaleString()}</span>
  </div>
+ `}
  </div>
  <div class="text-center border-t border-dashed border-slate-300 pt-2 mt-2.5 text-[11px] text-slate-500">
  ${footerLines}
@@ -2636,7 +2814,7 @@
  </div>
  `;
  }
-
+ 
  function generateNextBillNo() {
  const maxNum = salesHistory.reduce((max, b) => {
  const num = parseInt(String(b.billNo || '').replace(/\D/g, ''), 10);
@@ -2644,29 +2822,32 @@
  }, 0);
  return 'INV-' + String(maxNum + 1).padStart(3, '0');
  }
-
+ 
  function instantCheckoutAndPrint(mode) {
  checkoutMode = mode;
  const now = new Date();
  const dateStr = getTodayStr();
  const timeStr = now.toTimeString().slice(0, 5);
  const billNo = generateNextBillNo();
-
+ 
  let source = 'หน้าร้าน POS';
  let rawItems = [];
- let cash = 0;
-
+ let payMethod = 'cash';
+ let rawCash = 0;
+ 
  if (mode === 'pos') {
  rawItems = posCart;
- cash = parseInt(posCashStr || '0', 10);
+ payMethod = posPaymentMethod;
+ rawCash = parseInt(posCashStr || '0', 10);
  } else {
  const table = tables.find(t => t.id === currentTableId);
  if (!table) return;
  source = table.name;
  rawItems = table.items;
- cash = parseInt(tableCashStr || '0', 10);
+ payMethod = tablePaymentMethod;
+ rawCash = parseInt(tableCashStr || '0', 10);
  }
-
+ 
  const mappedItems = rawItems.map(it => {
  const m = menus.find(x => x.id === it.menuId);
  const baseName = m ? m.name : 'รายการ';
@@ -2675,38 +2856,42 @@
  return { name: fullName, qty: it.qty, price: unitPrice };
  });
  const total = mappedItems.reduce((s, x) => s + (x.price * x.qty), 0);
+ const cash = payMethod === 'transfer' ? total : rawCash;
  if (total <= 0 || cash < total) {
  showToast('กรุณาระบุจำนวนเงินที่รับมาให้ครบถ้วน');
  return;
  }
- const change = Math.max(0, cash - total);
-
- window._pendingBill = { billNo, date: dateStr, time: timeStr, source, items: mappedItems, total, cash, change };
+ const change = payMethod === 'transfer' ? 0 : Math.max(0, cash - total);
+ 
+ window._pendingBill = { billNo, date: dateStr, time: timeStr, source, paymentMethod: payMethod, items: mappedItems, total, cash, change };
  confirmFinalCheckout(true);
  }
-
+ 
  function openCheckoutPreview(mode) {
  checkoutMode = mode;
  const now = new Date();
  const dateStr = getTodayStr();
  const timeStr = now.toTimeString().slice(0, 5);
  const billNo = generateNextBillNo();
-
+ 
  let source = 'หน้าร้าน POS';
  let rawItems = [];
- let cash = 0;
-
+ let payMethod = 'cash';
+ let rawCash = 0;
+ 
  if (mode === 'pos') {
  rawItems = posCart;
- cash = parseInt(posCashStr || '0', 10);
+ payMethod = posPaymentMethod;
+ rawCash = parseInt(posCashStr || '0', 10);
  } else {
  const table = tables.find(t => t.id === currentTableId);
  if (!table) return;
  source = table.name;
  rawItems = table.items;
- cash = parseInt(tableCashStr || '0', 10);
+ payMethod = tablePaymentMethod;
+ rawCash = parseInt(tableCashStr || '0', 10);
  }
-
+ 
  const mappedItems = rawItems.map(it => {
  const m = menus.find(x => x.id === it.menuId);
  const baseName = m ? m.name : 'รายการ';
@@ -2715,9 +2900,10 @@
  return { name: fullName, qty: it.qty, price: unitPrice };
  });
  const total = mappedItems.reduce((s, x) => s + (x.price * x.qty), 0);
- const change = Math.max(0, cash - total);
-
- window._pendingBill = { billNo, date: dateStr, time: timeStr, source, items: mappedItems, total, cash, change };
+ const cash = payMethod === 'transfer' ? total : rawCash;
+ const change = payMethod === 'transfer' ? 0 : Math.max(0, cash - total);
+ 
+ window._pendingBill = { billNo, date: dateStr, time: timeStr, source, paymentMethod: payMethod, items: mappedItems, total, cash, change };
  document.getElementById('checkout-receipt-body').innerHTML = buildReceiptHTML(window._pendingBill);
  document.getElementById('checkout-action-buttons').innerHTML = `
  <button type="button" onclick="confirmFinalCheckout(false)" class="py-2.5 px-2 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-2xs active:bg-emerald-700">ยืนยัน</button>
@@ -2726,12 +2912,12 @@
  `;
  document.getElementById('modal-checkout').classList.remove('hidden');
  }
-
+ 
  function closeCheckoutModal() {
  document.getElementById('modal-checkout').classList.add('hidden');
  window._pendingBill = null;
  }
-
+ 
  function buildPlainEscPosText(billObj) {
  const lines = [];
  lines.push(settings.billHeader || 'อิ่มจัง POS');
@@ -2744,15 +2930,19 @@
  });
  lines.push('----------------------------------------');
  lines.push(`ยอดสุทธิ: ${Number(billObj.total || 0)} บาท`);
+ if (billObj.paymentMethod === 'transfer') {
+ lines.push(`ชำระโดย: โอนเงิน / QR`);
+ } else {
  lines.push(`รับเงินสด: ${Number(billObj.cash || 0)} บาท`);
  lines.push(`เงินทอน: ${Number(billObj.change || 0)} บาท`);
+ }
  if (settings.billFooter) lines.push(String(settings.billFooter).replace(/\r?\n/g, ' '));
  lines.push('\n\n');
  return lines.join('\n');
  }
-
+ 
  let _lastPreviewBillObj = null;
-
+ 
  function openBillPreviewModal(billObj) {
  _lastPreviewBillObj = billObj;
  const bodyEl = document.getElementById('bill-preview-modal-body');
@@ -2760,14 +2950,14 @@
  if (bodyEl) bodyEl.innerHTML = buildReceiptHTML(billObj);
  if (modalEl) modalEl.classList.remove('hidden');
  }
-
+ 
  function closeBillPreviewModal() {
  const modalEl = document.getElementById('modal-bill-preview');
  if (modalEl) modalEl.classList.add('hidden');
  const printArea = document.getElementById('print-area');
  if (printArea) printArea.classList.add('hidden');
  }
-
+ 
  function copyCurrentPreviewBillText() {
  if (!_lastPreviewBillObj) return;
  const textToCopy = buildPlainEscPosText(_lastPreviewBillObj).trim();
@@ -2781,7 +2971,7 @@
  showToast('เบราว์เซอร์ไม่รองรับการคัดลอกอัตโนมัติ');
  }
  }
-
+ 
  function isStandaloneHomeScreenMode() {
  try {
  return (window.navigator && window.navigator.standalone === true) ||
@@ -2790,7 +2980,7 @@
  return false;
  }
  }
-
+ 
  function openPrintableReceiptTab(billObj) {
  try {
  const win = window.open('', '_blank');
@@ -2807,18 +2997,18 @@
  return false;
  }
  }
-
+ 
  function hidePrintAreaAfterPrint() {
  const printArea = document.getElementById('print-area');
  if (printArea) {
  printArea.classList.add('hidden');
  }
  }
-
+ 
  window.addEventListener('afterprint', () => {
  hidePrintAreaAfterPrint();
  });
-
+ 
  if (window.matchMedia) {
  try {
  const mqList = window.matchMedia('print');
@@ -2834,7 +3024,7 @@
  }
  } catch (e) {}
  }
-
+ 
  function printCurrentPreviewBill() {
  if (!_lastPreviewBillObj) return;
  const billCopy = _lastPreviewBillObj;
@@ -2865,11 +3055,11 @@
  hidePrintAreaAfterPrint();
  }, 1500);
  }
-
+ 
  function isAndroidDevice() {
  return /Android/i.test(navigator.userAgent || '');
  }
-
+ 
  function wrapCanvasTextLines(ctx, text, maxWidth) {
  const words = String(text || '').split(' ');
  const lines = [];
@@ -2899,7 +3089,7 @@
  if (current) lines.push(current);
  return lines;
  }
-
+ 
  function loadCanvasImageSync(src) {
  return new Promise((resolve) => {
  if (!src) {
@@ -2913,7 +3103,7 @@
  img.src = src;
  });
  }
-
+ 
  async function renderReceiptToEscPosRasterBase64(billObj) {
  const width = 576; // 80mm at 203dpi (72 bytes per row)
  const padX = 16;
@@ -2922,8 +3112,8 @@
  canvas.width = width;
  canvas.height = 1800;
  const ctx = canvas.getContext('2d');
-
- const logoImg = await loadCanvasImageSync(settings.logoImg);
+ 
+ const logoImg = await loadCanvasImageSync(getEffectiveBillLogoSrc());
  const footerImgList = [];
  if (Array.isArray(settings.footerImages) && settings.footerImages.length) {
  for (const src of settings.footerImages) {
@@ -2931,31 +3121,31 @@
  if (fImg) footerImgList.push(fImg);
  }
  }
-
+ 
  // First pass: calculate exact total height
- let y = 20;
+ let y = 12;
  if (logoImg) {
- y += 110 + 10;
+ y += 175 + 26;
  }
  const headerTitle = (settings.billHeader || 'อิ่มจัง POS').trim();
  const subLinesRaw = String(settings.billSub || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
  const footerLinesRaw = String(settings.billFooter || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-
+ 
  ctx.font = 'bold 34px "Prompt", sans-serif';
  const titleLines = wrapCanvasTextLines(ctx, headerTitle, contentW);
  y += titleLines.length * 42 + 6;
-
+ 
  ctx.font = '22px "Prompt", sans-serif';
  subLinesRaw.forEach(line => {
  const wrapped = wrapCanvasTextLines(ctx, line, contentW);
  y += wrapped.length * 30;
  });
  y += 18; // dashed line
-
+ 
  // Bill meta
  y += 34;
  y += 18; // dashed line
-
+ 
  // Items
  ctx.font = '24px "Prompt", sans-serif';
  const itemRows = [];
@@ -2969,45 +3159,45 @@
  y += leftLines.length * 34 + 6;
  });
  y += 18; // dashed line
-
+ 
  // Totals
  y += 44; // Net total
  y += 34; // Cash
  y += 36; // Change
  y += 18; // dashed line
-
+ 
  // Footer text
  ctx.font = '22px "Prompt", sans-serif';
  footerLinesRaw.forEach(line => {
  const wrapped = wrapCanvasTextLines(ctx, line, contentW);
  y += wrapped.length * 30;
  });
-
+ 
  // Footer QR / images
  footerImgList.forEach(() => {
  y += 220 + 14;
  });
-
+ 
  y += 36; // bottom margin
-
+ 
  const finalHeight = Math.max(200, Math.ceil(y));
  canvas.height = finalHeight;
-
+ 
  // Second pass: draw crisp black on pure white background
  ctx.fillStyle = '#FFFFFF';
  ctx.fillRect(0, 0, width, finalHeight);
  ctx.fillStyle = '#000000';
  ctx.textBaseline = 'top';
-
- let cy = 20;
+ 
+ let cy = 12;
  if (logoImg) {
- const ratio = Math.min(110 / logoImg.width, 110 / logoImg.height);
+ const ratio = Math.min(185 / logoImg.width, 175 / logoImg.height);
  const dw = Math.round(logoImg.width * ratio);
  const dh = Math.round(logoImg.height * ratio);
  ctx.drawImage(logoImg, Math.round((width - dw) / 2), cy, dw, dh);
- cy += dh + 10;
+ cy += dh + 26;
  }
-
+ 
  ctx.textAlign = 'center';
  ctx.font = 'bold 34px "Prompt", sans-serif';
  titleLines.forEach(l => {
@@ -3015,7 +3205,7 @@
  cy += 42;
  });
  cy += 6;
-
+ 
  ctx.font = '22px "Prompt", sans-serif';
  subLinesRaw.forEach(line => {
  wrapCanvasTextLines(ctx, line, contentW).forEach(l => {
@@ -3023,7 +3213,7 @@
  cy += 30;
  });
  });
-
+ 
  const drawDashed = (py) => {
  ctx.save();
  ctx.strokeStyle = '#000000';
@@ -3035,11 +3225,11 @@
  ctx.stroke();
  ctx.restore();
  };
-
+ 
  cy += 6;
  drawDashed(cy);
  cy += 12;
-
+ 
  // Meta row
  ctx.textAlign = 'left';
  ctx.font = '22px "Prompt", sans-serif';
@@ -3047,10 +3237,10 @@
  ctx.textAlign = 'right';
  ctx.fillText(`${billObj.source || ''} | ${billObj.time || ''}`, width - padX, cy);
  cy += 34;
-
+ 
  drawDashed(cy);
  cy += 12;
-
+ 
  // Item rows
  ctx.font = '24px "Prompt", sans-serif';
  itemRows.forEach(row => {
@@ -3065,10 +3255,10 @@
  });
  cy += 6;
  });
-
+ 
  drawDashed(cy);
  cy += 12;
-
+ 
  // Totals
  ctx.font = 'bold 30px "Prompt", sans-serif';
  ctx.textAlign = 'left';
@@ -3076,24 +3266,33 @@
  ctx.textAlign = 'right';
  ctx.fillText(`฿${Number(billObj.total || 0).toLocaleString()}`, width - padX, cy);
  cy += 44;
-
+ 
+ if (billObj.paymentMethod === 'transfer') {
+ ctx.font = 'bold 24px "Prompt", sans-serif';
+ ctx.textAlign = 'left';
+ ctx.fillText('ช่องทางชำระเงิน', padX, cy);
+ ctx.textAlign = 'right';
+ ctx.fillText('โอนเงิน / QR', width - padX, cy);
+ cy += 70;
+ } else {
  ctx.font = '24px "Prompt", sans-serif';
  ctx.textAlign = 'left';
  ctx.fillText('รับเงินสด', padX, cy);
  ctx.textAlign = 'right';
  ctx.fillText(`฿${Number(billObj.cash || 0).toLocaleString()}`, width - padX, cy);
  cy += 34;
-
+ 
  ctx.font = 'bold 24px "Prompt", sans-serif';
  ctx.textAlign = 'left';
  ctx.fillText('เงินทอน', padX, cy);
  ctx.textAlign = 'right';
  ctx.fillText(`฿${Number(billObj.change || 0).toLocaleString()}`, width - padX, cy);
  cy += 36;
-
+ }
+ 
  drawDashed(cy);
  cy += 14;
-
+ 
  // Footer text
  ctx.textAlign = 'center';
  ctx.font = '22px "Prompt", sans-serif';
@@ -3103,7 +3302,7 @@
  cy += 30;
  });
  });
-
+ 
  // Footer images (QR codes)
  footerImgList.forEach(fImg => {
  cy += 10;
@@ -3113,18 +3312,18 @@
  ctx.drawImage(fImg, Math.round((width - dw) / 2), cy, dw, dh);
  cy += dh + 6;
  });
-
+ 
  // Convert RGBA pixels to 1-bit monochrome ESC/POS GS v 0 raster command
  const imgData = ctx.getImageData(0, 0, width, finalHeight).data;
  const widthBytes = width >> 3; // 72 bytes
  const totalRasterBytes = widthBytes * finalHeight;
  const out = new Uint8Array(2 + 8 + totalRasterBytes + 8);
  let offset = 0;
-
+ 
  // ESC @ (Initialize printer)
  out[offset++] = 0x1B;
  out[offset++] = 0x40;
-
+ 
  // GS v 0 m xL xH yL yH (Raster bit image)
  out[offset++] = 0x1D;
  out[offset++] = 0x76;
@@ -3134,7 +3333,7 @@
  out[offset++] = (widthBytes >> 8) & 0xFF;
  out[offset++] = finalHeight & 0xFF;
  out[offset++] = (finalHeight >> 8) & 0xFF;
-
+ 
  for (let row = 0; row < finalHeight; row++) {
  const rowPixelBase = row * width * 4;
  for (let bx = 0; bx < widthBytes; bx++) {
@@ -3150,7 +3349,7 @@
  out[offset++] = byteVal;
  }
  }
-
+ 
  // Feed 4 lines & Full Cut (GS V 66 0)
  out[offset++] = 0x0A;
  out[offset++] = 0x0A;
@@ -3160,7 +3359,7 @@
  out[offset++] = 0x56;
  out[offset++] = 0x42;
  out[offset++] = 0x00;
-
+ 
  let bin = '';
  const chunkSize = 8192;
  for (let i = 0; i < out.length; i += chunkSize) {
@@ -3168,26 +3367,26 @@
  }
  return btoa(bin);
  }
-
+ 
  async function sendBillToRawBTAndroid(billObj) {
  const base64Raster = await renderReceiptToEscPosRasterBase64(billObj);
  window.location.href = 'rawbt:base64,' + base64Raster;
  }
-
+ 
  function triggerHardwarePrint(billObj) {
  _lastPreviewBillObj = billObj;
-
+ 
  if (isAndroidDevice()) {
  sendBillToRawBTAndroid(billObj);
  return;
  }
-
+ 
  const printArea = document.getElementById('print-area');
  if (printArea) {
  printArea.innerHTML = buildReceiptHTML(billObj);
  printArea.classList.remove('hidden');
  }
-
+ 
  if (isStandaloneHomeScreenMode()) {
  openPrintableReceiptTab(billObj);
  setTimeout(() => {
@@ -3195,7 +3394,7 @@
  }, 1200);
  return;
  }
-
+ 
  try {
  if (typeof window.print === 'function') {
  window.print();
@@ -3205,30 +3404,32 @@
  } catch (e) {
  openPrintableReceiptTab(billObj);
  }
-
+ 
  setTimeout(() => {
  hidePrintAreaAfterPrint();
  }, 1500);
  }
-
+ 
  function confirmFinalCheckout(shouldPrint = false) {
  if (!window._pendingBill) return;
  const confirmedBill = window._pendingBill;
  salesHistory.unshift(confirmedBill);
-
+ 
  if (checkoutMode === 'pos') {
  posCart = [];
  posCashStr = '';
+ posPaymentMethod = 'cash';
  renderPosCart();
  } else if (checkoutMode === 'table') {
  const table = tables.find(t => t.id === currentTableId);
  if (table) table.items = [];
  tableCashStr = '';
+ tablePaymentMethod = 'cash';
  saveAllState();
  updateActiveTablesBadge();
  backToTablesGrid();
  }
-
+ 
  saveAllState();
  if (shouldPrint) {
  closeCheckoutModal();
@@ -3238,7 +3439,7 @@
  }
  showToast(shouldPrint ? 'บันทึกยอดขายและส่งคำสั่งปริ้นบิลแล้ว' : 'บันทึกยอดขายเรียบร้อยแล้ว');
  }
-
+ 
  function switchManageSubTab(sub) {
  ['menus', 'tables', 'printer', 'expenses', 'bills'].forEach(s => {
  document.getElementById('manage-sub-' + s).classList.add('hidden');
@@ -3250,7 +3451,7 @@
  const activeB = document.getElementById('subtab-btn-' + sub);
  activeB.classList.add('bg-slate-900', 'text-white');
  activeB.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-
+ 
  if (sub === 'expenses') {
  renderManageExpensePresets();
  updateStorageUsageDisplay();
@@ -3259,7 +3460,7 @@
  renderManageBillsTable();
  }
  }
-
+ 
  function requestPinAction(type, payload = null) {
  pendingPinAction = { type, payload };
  pinBuffer = '';
@@ -3267,13 +3468,13 @@
  document.getElementById('pin-error-msg').classList.add('hidden');
  document.getElementById('modal-pin').classList.remove('hidden');
  }
-
+ 
  function closePinModal() {
  document.getElementById('modal-pin').classList.add('hidden');
  pendingPinAction = null;
  pinBuffer = '';
  }
-
+ 
  function updatePinDots() {
  const dots = document.getElementById('pin-dots').children;
  for (let i = 0; i < 4; i++) {
@@ -3286,7 +3487,7 @@
  }
  }
  }
-
+ 
  function pressPinKey(digit) {
  if (pinBuffer.length >= 4) return;
  pinBuffer += digit;
@@ -3312,18 +3513,18 @@
  }
  function clearPinKeys() { pinBuffer = ''; updatePinDots(); }
  function backspacePinKey() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
-
+ 
  function openDeleteConfirmModal(targetObj, messageText) {
  pendingDeleteTarget = targetObj;
  document.getElementById('delete-confirm-text').textContent = messageText;
  document.getElementById('modal-delete-confirm').classList.remove('hidden');
  }
-
+ 
  function closeDeleteConfirmModal() {
  document.getElementById('modal-delete-confirm').classList.add('hidden');
  pendingDeleteTarget = null;
  }
-
+ 
  function executePinAuthorizedAction(action) {
  if (!action) return;
  if (action.type === 'confirmSaveMenu') {
@@ -3467,7 +3668,7 @@
  }
  }
  }
-
+ 
  function executeConfirmedDelete() {
  if (!pendingDeleteTarget) {
  closeDeleteConfirmModal();
@@ -3479,13 +3680,13 @@
  name: pendingDeleteTarget.name
  };
  closeDeleteConfirmModal();
-
+ 
  if (target.type === 'resetAllZero') {
  resetAllPosDataToZero();
  showToast('รีเซ็ตข้อมูลทั้งหมดเป็น 0 เรียบร้อยแล้ว');
  return;
  }
-
+ 
  if (target.type === 'menu') {
  menus = menus.filter(m => m.id !== target.id);
  saveAllState();
@@ -3540,10 +3741,10 @@
  }
  }
  }
-
+ 
  let activeMenuPriceField = 'price';
  let formMenuToppings = [];
-
+ 
  function setActiveMenuPriceField(fieldName) {
  activeMenuPriceField = fieldName;
  const labels = {
@@ -3569,7 +3770,7 @@
  }
  });
  }
-
+ 
  function getActiveMenuPriceInputEl() {
  const mapId = {
  price: 'form-menu-price',
@@ -3578,13 +3779,13 @@
  };
  return document.getElementById(mapId[activeMenuPriceField] || 'form-menu-price');
  }
-
+ 
  function toggleMenuPromoPanel() {
  const enabled = !!document.getElementById('form-menu-promo-enabled')?.checked;
  const panel = document.getElementById('form-menu-promo-panel');
  if (panel) panel.classList.toggle('hidden', !enabled);
  }
-
+ 
  function renderFormMenuToppings() {
  const box = document.getElementById('form-menu-toppings-list');
  if (!box) return;
@@ -3599,7 +3800,7 @@
  </div>
  `).join('');
  }
-
+ 
  function addMenuFormTopping() {
  const nameEl = document.getElementById('form-menu-topping-name');
  const priceEl = document.getElementById('form-menu-topping-price');
@@ -3614,12 +3815,12 @@
  if (priceEl) priceEl.value = '';
  renderFormMenuToppings();
  }
-
+ 
  function removeMenuFormTopping(idx) {
  formMenuToppings.splice(idx, 1);
  renderFormMenuToppings();
  }
-
+ 
  function openMenuFormModal(menuId) {
  editingMenuId = menuId;
  refreshCategorySelects();
@@ -3653,11 +3854,11 @@
  updateFormMenuImgPreview();
  document.getElementById('modal-menu-form').classList.remove('hidden');
  }
-
+ 
  function closeMenuFormModal() {
  document.getElementById('modal-menu-form').classList.add('hidden');
  }
-
+ 
  function updateFormMenuImgPreview() {
  const box = document.getElementById('form-menu-img-preview');
  if (formMenuImgData) {
@@ -3666,7 +3867,7 @@
  box.innerHTML = `ไม่มีรูป`;
  }
  }
-
+ 
  function compressImageFile(file, maxWidth, callback) {
  const reader = new FileReader();
  reader.onload = function (e) {
@@ -3689,7 +3890,7 @@
  };
  reader.readAsDataURL(file);
  }
-
+ 
  function handleMenuImageUpload(event) {
  const file = event.target.files[0];
  if (!file) return;
@@ -3698,12 +3899,12 @@
  updateFormMenuImgPreview();
  });
  }
-
+ 
  function clearFormMenuImage() {
  formMenuImgData = '';
  updateFormMenuImgPreview();
  }
-
+ 
  function pressMenuPriceKey(d) {
  const el = getActiveMenuPriceInputEl();
  if (!el || el.value.length >= 6) return;
@@ -3717,7 +3918,7 @@
  const el = getActiveMenuPriceInputEl();
  if (el) el.value = el.value.slice(0, -1);
  }
-
+ 
  function generateNextMenuId() {
  const maxNum = menus.reduce((max, m) => {
  const num = parseInt(String(m.id || '').replace(/\D/g, ''), 10);
@@ -3725,7 +3926,7 @@
  }, 0);
  return 'M' + String(maxNum + 1).padStart(2, '0');
  }
-
+ 
  async function saveMenuForm() {
  const name = document.getElementById('form-menu-name').value.trim();
  const category = document.getElementById('form-menu-category').value;
@@ -3733,12 +3934,12 @@
  const promoEnabled = !!document.getElementById('form-menu-promo-enabled')?.checked;
  const specialPrice = promoEnabled ? parseInt(document.getElementById('form-menu-special-price').value || '0', 10) : 0;
  const toppings = promoEnabled ? formMenuToppings.map(t => ({ ...t })) : [];
-
+ 
  if (!name || price <= 0) {
  showToast('กรุณากรอกชื่อเมนูและราคาให้ครบถ้วน');
  return;
  }
-
+ 
  if (editingMenuId) {
  const m = menus.find(x => x.id === editingMenuId);
  if (m) {
@@ -3755,7 +3956,7 @@
  const newId = generateNextMenuId();
  menus.push({ id: newId, name, category, price, active: true, img: formMenuImgData, promoEnabled, specialPrice, eggPrice: 0, toppings });
  }
-
+ 
  closeMenuFormModal();
  refreshCategorySelects();
  applyHeaderBranding();
@@ -3763,31 +3964,31 @@
  renderManageMenus();
  renderPosCategories();
  renderPosMenuGrid();
-
+ 
  try {
  localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
  localStorage.setItem('pos_categories_v10', JSON.stringify(categories));
  localStorage.setItem('pos_settings_v10', JSON.stringify(settings));
  updateStorageUsageDisplay();
  } catch (e) {}
-
+ 
  await flushCloudStateNow();
  showToast('เพิ่ม/บันทึกเมนูและส่งข้อมูลขึ้นชีตแล้ว');
  }
-
+ 
  function markLocalMenusWrite() {
  const ts = Date.now();
  _lastLocalWriteTs = ts;
  try { localStorage.setItem('pos_menus_write_ts_v10', String(ts)); } catch (e) {}
  }
-
+ 
  function renderManageMenus() {
  const catFilter = document.getElementById('manage-menu-cat-filter')?.value || 'ทั้งหมด';
  const kw = (document.getElementById('manage-menu-search')?.value || '').trim().toLowerCase();
  const filtered = menus
  .map((m, origIdx) => ({ menu: m, origIdx }))
  .filter(({ menu: m }) => (catFilter === 'ทั้งหมด' || m.category === catFilter) && m.name.toLowerCase().includes(kw));
-
+ 
  const tbody = document.getElementById('manage-menu-tbody');
  tbody.innerHTML = filtered.map(({ menu: m, origIdx }) => {
  const pastel = getPastelStyle(m.category);
@@ -3796,7 +3997,7 @@
  : `<div class="w-10 h-10 rounded-xl border ${pastel} flex items-center justify-center font-bold text-xs mx-auto">${escapeHTML(m.name.substring(0, 2))}</div>`;
  const isFirst = origIdx === 0;
  const isLast = origIdx === menus.length - 1;
-
+ 
  return `
  <tr class="hover:bg-slate-50/80 transition ${m.active ? '' : 'opacity-60'}">
  <td class="py-2.5 px-3 text-center">${thumbHTML}</td>
@@ -3823,7 +4024,7 @@
  `;
  }).join('');
  }
-
+ 
  function renderManageCategories() {
  const container = document.getElementById('manage-category-list');
  if (!container) return;
@@ -3851,7 +4052,7 @@
  `;
  }).join('');
  }
-
+ 
  function renderManageTables() {
  const list = document.getElementById('manage-table-list');
  list.innerHTML = tables.map(t => {
@@ -3870,7 +4071,7 @@
  `;
  }).join('');
  }
-
+ 
  function openTableFormModal(tableId) {
  editingTableId = tableId;
  if (tableId) {
@@ -3883,12 +4084,12 @@
  }
  document.getElementById('modal-table-form').classList.remove('hidden');
  }
-
+ 
  function closeTableFormModal() {
  document.getElementById('modal-table-form').classList.add('hidden');
  editingTableId = null;
  }
-
+ 
  function normalizeTablesArray(rawTables) {
  if (!Array.isArray(rawTables)) return [];
  return rawTables
@@ -3899,13 +4100,13 @@
  items: Array.isArray(t.items) ? t.items.filter(it => it && it.menuId && Number(it.qty) > 0) : []
  }));
  }
-
+ 
  function markLocalTablesWrite() {
  const ts = Date.now();
  _lastLocalWriteTs = ts;
  try { localStorage.setItem('pos_tables_write_ts_v10', String(ts)); } catch (e) {}
  }
-
+ 
  async function saveTableForm() {
  const name = document.getElementById('table-name-input').value.trim();
  if (!name) {
@@ -3930,7 +4131,7 @@
  saveAllState();
  await flushCloudStateNow();
  }
-
+ 
  function renderFooterImagesManager() {
  const box = document.getElementById('setting-footer-images-list');
  if (!box) return;
@@ -3947,7 +4148,7 @@
  </div>
  `).join('');
  }
-
+ 
  function handleFooterImagesUpload(event) {
  const files = Array.from(event.target.files || []);
  if (!files.length) return;
@@ -3967,7 +4168,7 @@
  });
  event.target.value = '';
  }
-
+ 
  function removeFooterImageAt(index) {
  if (!Array.isArray(settings.footerImages)) return;
  settings.footerImages.splice(index, 1);
@@ -3976,7 +4177,7 @@
  saveAllState();
  showToast('ลบรูปท้ายบิลเรียบร้อยแล้ว');
  }
-
+ 
  function clearAllFooterImages() {
  settings.footerImages = [];
  renderFooterImagesManager();
@@ -3984,7 +4185,7 @@
  saveAllState();
  showToast('ลบรูปท้ายบิลทั้งหมดแล้ว');
  }
-
+ 
  function loadPrinterSettingsForm() {
  document.getElementById('setting-printer-name').value = settings.printerName || 'VOZY G80 WiFi';
  document.getElementById('setting-paper-size').value = settings.paperSize || '80mm';
@@ -4002,44 +4203,75 @@
  renderFooterImagesManager();
  updateReceiptPreview();
  }
-
+ 
  function updateSettingLogoPreview() {
  const box = document.getElementById('setting-logo-preview');
+ if (box) {
  if (settings.logoImg) {
  box.innerHTML = `<img src="${settings.logoImg}" class="w-full h-full object-contain">`;
  } else {
  box.innerHTML = `ไม่มีรูป`;
  }
  }
-
+ const billBox = document.getElementById('setting-bill-logo-preview');
+ const effectiveBillLogo = getEffectiveBillLogoSrc();
+ if (billBox) {
+ if (effectiveBillLogo) {
+ billBox.innerHTML = `<img src="${effectiveBillLogo}" class="w-full h-full object-contain">`;
+ } else {
+ billBox.innerHTML = `ไม่มีรูป`;
+ }
+ }
+ }
+ 
  function handleLogoFileUpload(event) {
  const file = event.target.files[0];
  if (!file) return;
- compressImageFile(file, 120, (dataUrl) => {
+ compressImageFile(file, 160, (dataUrl) => {
  settings.logoImg = dataUrl;
  updateSettingLogoPreview();
- updateReceiptPreview();
  applyHeaderBranding();
  saveAllState();
- showToast('อัปโหลดและบันทึกรูปโลโก้เรียบร้อยแล้ว');
+ showToast('อัปโหลดและบันทึกรูปโลโก้หน้าเว็บเรียบร้อยแล้ว');
  });
+ event.target.value = '';
  }
-
+ 
  function removeShopLogo() {
  settings.logoImg = '';
  updateSettingLogoPreview();
- updateReceiptPreview();
  applyHeaderBranding();
  saveAllState();
- showToast('ลบรูปโลโก้แล้ว');
+ showToast('ลบรูปโลโก้หน้าเว็บแล้ว');
  }
 
+ function handleBillLogoFileUpload(event) {
+ const file = event.target.files[0];
+ if (!file) return;
+ compressImageFile(file, 260, (dataUrl) => {
+ settings.billLogoImg = dataUrl;
+ updateSettingLogoPreview();
+ updateReceiptPreview();
+ saveAllState();
+ showToast('อัปโหลดและบันทึกรูปโลโก้หัวบิลเรียบร้อยแล้ว');
+ });
+ event.target.value = '';
+ }
+
+ function removeBillLogo() {
+ settings.billLogoImg = '';
+ updateSettingLogoPreview();
+ updateReceiptPreview();
+ saveAllState();
+ showToast('ลบรูปโลโก้หัวบิลแล้ว');
+ }
+ 
  function updateReceiptPreview() {
  const paperSize = document.getElementById('setting-paper-size').value || settings.paperSize;
  document.getElementById('preview-paper-label').textContent = paperSize;
  const previewEl = document.getElementById('live-receipt-preview');
  previewEl.style.maxWidth = paperSize === '58mm' ? '230px' : '300px';
-
+ 
  const tempSettings = Object.assign({}, settings, {
  billHeader: document.getElementById('setting-bill-header').value || settings.billHeader,
  billSub: document.getElementById('setting-bill-sub').value,
@@ -4059,7 +4291,7 @@
  previewEl.innerHTML = buildReceiptHTML(sampleBill);
  settings = origSettings;
  }
-
+ 
  function savePrinterAndReceiptSettings() {
  settings.printerName = document.getElementById('setting-printer-name').value.trim() || 'VOZY G80 WiFi';
  settings.paperSize = document.getElementById('setting-paper-size').value || '80mm';
@@ -4079,7 +4311,7 @@
  updateReceiptPreview();
  showToast('บันทึกการตั้งค่า VOZY G80 และรูปแบบบิลเรียบร้อยแล้ว');
  }
-
+ 
  function testPrintReceipt() {
  const sampleBill = {
  billNo: 'TEST-01',
@@ -4093,14 +4325,14 @@
  triggerHardwarePrint(sampleBill);
  showToast(`ส่งคำสั่งพิมพ์ทดสอบ (${settings.paperSize}) แล้ว`);
  }
-
+ 
  function applyHeaderBranding() {
  document.title = settings.billHeader || 'อิ่มจัง POS';
  document.getElementById('header-shop-name').textContent = settings.billHeader;
  const statusText = document.getElementById('printer-status-text');
  const statusDot = document.getElementById('printer-status-dot');
  const statusBadge = document.getElementById('printer-status-badge');
-
+ 
  const cleanPrinterName = (settings.printerName || '').trim();
  if (settings.autoConnect) {
  statusText.textContent = cleanPrinterName ? `${cleanPrinterName} (พร้อมพิมพ์)` : 'เครื่องพิมพ์พร้อมใช้งาน';
@@ -4111,7 +4343,7 @@
  statusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
  statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
  }
-
+ 
  const logoBox = document.getElementById('header-logo-box');
  if (settings.logoImg) {
  logoBox.innerHTML = `<img src="${settings.logoImg}" class="w-full h-full object-cover">`;
@@ -4120,12 +4352,12 @@
  }
  syncAppIconLinks();
  }
-
+ 
  function updateHeaderMenuCount() {
  const activeCount = menus.filter(m => m.active).length;
  document.getElementById('header-menu-count').textContent = `• พร้อมขาย (${activeCount} เมนู)`;
  }
-
+ 
  function renderManageExpensePresets() {
  const tbody = document.getElementById('manage-expense-presets-tbody');
  tbody.innerHTML = expensePresets.map(p => `
@@ -4143,7 +4375,7 @@
  </tr>
  `).join('');
  }
-
+ 
  function openExpensePresetModal(presetId) {
  editingExpensePresetId = presetId;
  if (presetId) {
@@ -4158,18 +4390,18 @@
  }
  document.getElementById('modal-expense-preset').classList.remove('hidden');
  }
-
+ 
  function closeExpensePresetModal() {
  document.getElementById('modal-expense-preset').classList.add('hidden');
  editingExpensePresetId = null;
  }
-
+ 
  function markLocalPresetsWrite() {
  const ts = Date.now();
  _lastLocalWriteTs = ts;
  try { localStorage.setItem('pos_presets_write_ts_v10', String(ts)); } catch (e) {}
  }
-
+ 
  async function saveExpensePreset() {
  const name = document.getElementById('preset-exp-name').value.trim();
  const category = document.getElementById('preset-exp-category').value;
@@ -4194,7 +4426,7 @@
  saveAllState();
  await flushCloudStateNow();
  }
-
+ 
  function openAddExpenseModal() {
  document.getElementById('modal-exp-date').value = document.getElementById('expense-filter-start').value || getTodayStr();
  document.getElementById('modal-exp-category').value = 'ทั้งหมด';
@@ -4203,33 +4435,33 @@
  closeExpenseTitleDropdown();
  document.getElementById('modal-add-expense').classList.remove('hidden');
  }
-
+ 
  function closeAddExpenseModal() {
  closeExpenseTitleDropdown();
  document.getElementById('modal-add-expense').classList.add('hidden');
  }
-
+ 
  function handleExpenseModalBackdropClick(event) {
  const wrapper = document.getElementById('expense-combobox-wrapper');
  if (wrapper && !wrapper.contains(event.target)) {
  closeExpenseTitleDropdown();
  }
  }
-
+ 
  function onExpenseCategoryChange() {
  document.getElementById('modal-exp-title').value = '';
  openExpenseTitleDropdown();
  }
-
+ 
  function openExpenseTitleDropdown() {
  renderExpenseTitleDropdown();
  document.getElementById('expense-title-dropdown').classList.remove('hidden');
  }
-
+ 
  function closeExpenseTitleDropdown() {
  document.getElementById('expense-title-dropdown').classList.add('hidden');
  }
-
+ 
  function toggleExpenseTitleDropdown() {
  const dd = document.getElementById('expense-title-dropdown');
  if (dd.classList.contains('hidden')) {
@@ -4239,21 +4471,21 @@
  closeExpenseTitleDropdown();
  }
  }
-
+ 
  function filterExpenseTitleDropdown() {
  openExpenseTitleDropdown();
  }
-
+ 
  function renderExpenseTitleDropdown() {
  const selectedCat = document.getElementById('modal-exp-category').value;
  const keyword = document.getElementById('modal-exp-title').value.trim().toLowerCase();
  const dd = document.getElementById('expense-title-dropdown');
-
+ 
  const matched = expensePresets.filter(p =>
  (selectedCat === 'ทั้งหมด' || p.category === selectedCat) &&
  p.name.toLowerCase().includes(keyword)
  );
-
+ 
  if (!matched.length) {
  const catMsg = selectedCat === 'ทั้งหมด' ? 'ทุกรายการ' : `หมวด ${escapeHTML(selectedCat)}`;
  dd.innerHTML = `
@@ -4263,7 +4495,7 @@
  `;
  return;
  }
-
+ 
  dd.innerHTML = matched.map(p => `
  <button type="button" onclick="selectExpenseDropdownItem('${p.id}')"
  class="w-full text-left px-3.5 py-2.5 hover:bg-orange-50 active:bg-orange-100 flex items-center justify-between gap-2 transition">
@@ -4272,7 +4504,7 @@
  </button>
  `).join('');
  }
-
+ 
  function selectExpenseDropdownItem(presetId) {
  const preset = expensePresets.find(x => x.id === presetId);
  if (!preset) return;
@@ -4282,7 +4514,7 @@
  }
  closeExpenseTitleDropdown();
  }
-
+ 
  function pressExpDigit(d) {
  closeExpenseTitleDropdown();
  const el = document.getElementById('modal-exp-amount');
@@ -4294,23 +4526,23 @@
  const el = document.getElementById('modal-exp-amount');
  el.value = el.value.slice(0, -1);
  }
-
+ 
  function saveExpenseRecord() {
  const date = document.getElementById('modal-exp-date').value || getTodayStr();
  const title = document.getElementById('modal-exp-title').value.trim();
  let category = document.getElementById('modal-exp-category').value;
  const amount = parseInt(document.getElementById('modal-exp-amount').value || '0', 10);
-
+ 
  if (!title || amount <= 0) {
  showToast('กรุณาเลือกรายการและระบุจำนวนเงิน');
  return;
  }
-
+ 
  if (category === 'ทั้งหมด') {
  const matchedPreset = expensePresets.find(p => p.name.toLowerCase() === title.toLowerCase());
  category = matchedPreset ? matchedPreset.category : 'อื่นๆ';
  }
-
+ 
  const time = new Date().toTimeString().slice(0, 5);
  expenseHistory.unshift({
  id: 'E' + Date.now(),
@@ -4320,7 +4552,7 @@
  category,
  amount
  });
-
+ 
  saveAllState();
  closeAddExpenseModal();
  activeExpenseStartDate = date;
@@ -4335,26 +4567,26 @@
  }
  showToast('บันทึกค่าใช้จ่ายเรียบร้อยแล้ว');
  }
-
+ 
  function switchExpenseSubView(viewName) {
  currentExpenseSubView = viewName;
  const historyView = document.getElementById('expense-view-history');
  const monthlyView = document.getElementById('expense-view-monthly');
  const totalWrap = document.getElementById('expense-history-total-wrap');
-
+ 
  const btnHistory = document.getElementById('exp-view-btn-history');
  const btnMonthly = document.getElementById('exp-view-btn-monthly');
-
+ 
  if (viewName === 'monthly') {
  historyView.classList.add('hidden');
  monthlyView.classList.remove('hidden');
  totalWrap.classList.add('hidden');
-
+ 
  btnMonthly.classList.add('bg-white', 'text-slate-900', 'shadow-2xs');
  btnMonthly.classList.remove('text-slate-600');
  btnHistory.classList.remove('bg-white', 'text-slate-900', 'shadow-2xs');
  btnHistory.classList.add('text-slate-600');
-
+ 
  const monthInput = document.getElementById('monthly-summary-month');
  if (!monthInput.value) {
  const refDate = document.getElementById('expense-filter-start').value || getTodayStr();
@@ -4365,22 +4597,22 @@
  monthlyView.classList.add('hidden');
  historyView.classList.remove('hidden');
  totalWrap.classList.remove('hidden');
-
+ 
  btnHistory.classList.add('bg-white', 'text-slate-900', 'shadow-2xs');
  btnHistory.classList.remove('text-slate-600');
  btnMonthly.classList.remove('bg-white', 'text-slate-900', 'shadow-2xs');
  btnMonthly.classList.add('text-slate-600');
-
+ 
  renderExpenseHistory();
  }
  }
-
+ 
  function applyExpenseDateFilter() {
  const startInput = document.getElementById('expense-filter-start');
  const endInput = document.getElementById('expense-filter-end');
  const startVal = startInput.value || getTodayStr();
  const endVal = endInput.value || startVal;
-
+ 
  if (startVal > endVal) {
  endInput.value = startVal;
  activeExpenseStartDate = startVal;
@@ -4391,24 +4623,24 @@
  }
  renderExpenseHistory();
  }
-
+ 
  function renderExpenseHistory() {
  const startInput = document.getElementById('expense-filter-start');
  const endInput = document.getElementById('expense-filter-end');
  const today = getTodayStr();
-
+ 
  if (!startInput.value) startInput.value = activeExpenseStartDate;
  if (!endInput.value) endInput.value = activeExpenseEndDate;
-
+ 
  const startDate = activeExpenseStartDate;
  const endDate = activeExpenseEndDate;
-
+ 
  const filtered = expenseHistory.filter(e => {
  if (startDate && e.date < startDate) return false;
  if (endDate && e.date > endDate) return false;
  return true;
  });
-
+ 
  const total = filtered.reduce((s, e) => s + e.amount, 0);
  if (startDate === endDate) {
  document.getElementById('expense-filter-label').textContent = startDate === today ? `วันนี้ (${startDate})` : `วันที่ ${startDate}`;
@@ -4416,13 +4648,13 @@
  document.getElementById('expense-filter-label').textContent = `${startDate} ถึง ${endDate}`;
  }
  document.getElementById('expense-total-badge').textContent = `รวม: ฿${total.toLocaleString()}`;
-
+ 
  const tbody = document.getElementById('expense-history-tbody');
  if (!filtered.length) {
  tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">ไม่พบประวัติค่าใช้จ่ายในช่วงวันที่เลือก</td></tr>`;
  return;
  }
-
+ 
  tbody.innerHTML = filtered.map(e => `
  <tr class="hover:bg-slate-50/70">
  <td class="py-2.5 px-3 text-slate-600 font-medium">${escapeHTML(e.date)}</td>
@@ -4438,7 +4670,7 @@
  </tr>
  `).join('');
  }
-
+ 
  function formatThaiMonthYear(yyyyMm) {
  if (!yyyyMm || !yyyyMm.includes('-')) return yyyyMm;
  const [yStr, mStr] = yyyyMm.split('-');
@@ -4450,17 +4682,17 @@
  const thaiYear = parseInt(yStr, 10) + 543;
  return `${thaiMonths[mIdx] || mStr} ${thaiYear}`;
  }
-
+ 
  function renderMonthlyExpenseSummary() {
  const selectedMonth = document.getElementById('monthly-summary-month').value || getTodayStr().slice(0, 7);
  const selectedCat = document.getElementById('monthly-summary-category').value;
-
+ 
  const filtered = expenseHistory.filter(e => {
  if (!e.date || !e.date.startsWith(selectedMonth)) return false;
  if (selectedCat !== 'ทั้งหมด' && e.category !== selectedCat) return false;
  return true;
  });
-
+ 
  const groupedMap = {};
  filtered.forEach(item => {
  const key = `${item.title.trim()}__${item.category}`;
@@ -4475,11 +4707,11 @@
  groupedMap[key].count += 1;
  groupedMap[key].totalAmount += item.amount;
  });
-
+ 
  const groupedList = Object.values(groupedMap).sort((a, b) => b.totalAmount - a.totalAmount);
  const grandTotal = groupedList.reduce((s, x) => s + x.totalAmount, 0);
  const totalTxCount = filtered.length;
-
+ 
  document.getElementById('monthly-summary-subtitle').textContent = `ประจำเดือน ${formatThaiMonthYear(selectedMonth)}`;
  document.getElementById('monthly-total-title').textContent = selectedCat === 'ทั้งหมด'
  ? 'รวมค่าใช้จ่ายทั้งหมดในเดือน'
@@ -4487,13 +4719,13 @@
  document.getElementById('monthly-total-amount').textContent = `฿${grandTotal.toLocaleString()}`;
  document.getElementById('monthly-items-count').textContent = `${groupedList.length} รายการ`;
  document.getElementById('monthly-tx-count').textContent = `${totalTxCount} ครั้ง`;
-
+ 
  const tbody = document.getElementById('monthly-summary-tbody');
  if (!groupedList.length) {
  tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-xs text-slate-400">ไม่มีรายการซื้อในเดือน ${formatThaiMonthYear(selectedMonth)}</td></tr>`;
  return;
  }
-
+ 
  tbody.innerHTML = groupedList.map((row, idx) => {
  const percent = grandTotal > 0 ? Math.round((row.totalAmount / grandTotal) * 100) : 0;
  return `
@@ -4512,26 +4744,26 @@
  `;
  }).join('');
  }
-
+ 
  function switchSummarySubView(viewName) {
  currentSummarySubView = viewName;
  const rangeView = document.getElementById('summary-view-range');
  const monthlyView = document.getElementById('summary-view-monthly');
  const rangeLabel = document.getElementById('sum-active-range-label');
-
+ 
  const btnRange = document.getElementById('sum-view-btn-range');
  const btnMonthly = document.getElementById('sum-view-btn-monthly');
-
+ 
  if (viewName === 'monthly') {
  rangeView.classList.add('hidden');
  monthlyView.classList.remove('hidden');
  rangeLabel.classList.add('hidden');
-
+ 
  btnMonthly.classList.add('bg-white', 'text-slate-900', 'shadow-2xs');
  btnMonthly.classList.remove('text-slate-600');
  btnRange.classList.remove('bg-white', 'text-slate-900', 'shadow-2xs');
  btnRange.classList.add('text-slate-600');
-
+ 
  const monthInput = document.getElementById('sum-monthly-month');
  if (!monthInput.value) {
  const refDate = document.getElementById('sum-filter-start').value || getTodayStr();
@@ -4542,22 +4774,22 @@
  monthlyView.classList.add('hidden');
  rangeView.classList.remove('hidden');
  rangeLabel.classList.remove('hidden');
-
+ 
  btnRange.classList.add('bg-white', 'text-slate-900', 'shadow-2xs');
  btnRange.classList.remove('text-slate-600');
  btnMonthly.classList.remove('bg-white', 'text-slate-900', 'shadow-2xs');
  btnMonthly.classList.add('text-slate-600');
-
+ 
  renderSummaryPage();
  }
  }
-
+ 
  function applySummaryDateFilter() {
  const startInput = document.getElementById('sum-filter-start');
  const endInput = document.getElementById('sum-filter-end');
  const startVal = startInput.value || getTodayStr();
  const endVal = endInput.value || startVal;
-
+ 
  if (startVal > endVal) {
  endInput.value = startVal;
  activeSummaryStartDate = startVal;
@@ -4568,50 +4800,56 @@
  }
  renderSummaryPage();
  }
-
+ 
  function renderSummaryPage() {
  const startInput = document.getElementById('sum-filter-start');
  const endInput = document.getElementById('sum-filter-end');
  const today = getTodayStr();
-
+ 
  if (!startInput.value) startInput.value = activeSummaryStartDate;
  if (!endInput.value) endInput.value = activeSummaryEndDate;
-
+ 
  const startDate = activeSummaryStartDate;
  const endDate = activeSummaryEndDate;
-
+ 
  const rangeLabelEl = document.getElementById('sum-active-range-label');
  if (startDate === endDate) {
  rangeLabelEl.textContent = startDate === today ? `วันนี้ (${startDate})` : `วันที่ ${startDate}`;
  } else {
  rangeLabelEl.textContent = `${startDate} ถึง ${endDate}`;
  }
-
+ 
  const filteredBills = salesHistory.filter(b => {
  const bDate = b.date || today;
  if (startDate && bDate < startDate) return false;
  if (endDate && bDate > endDate) return false;
  return true;
  });
-
+ 
  const filteredExpenses = expenseHistory.filter(e => {
  if (startDate && e.date < startDate) return false;
  if (endDate && e.date > endDate) return false;
  return true;
  });
-
+ 
  const totalSales = filteredBills.reduce((s, b) => s + b.total, 0);
+ const totalCashSales = filteredBills.filter(b => b.paymentMethod !== 'transfer').reduce((s, b) => s + b.total, 0);
+ const totalTransferSales = filteredBills.filter(b => b.paymentMethod === 'transfer').reduce((s, b) => s + b.total, 0);
  const totalExp = filteredExpenses.reduce((s, e) => s + e.amount, 0);
  const profit = totalSales - totalExp;
-
+ 
  document.getElementById('sum-sales').textContent = `฿${totalSales.toLocaleString()}`;
  document.getElementById('sum-expenses').textContent = `฿${totalExp.toLocaleString()}`;
  document.getElementById('sum-profit').textContent = `฿${profit.toLocaleString()}`;
  document.getElementById('sum-bills-count').textContent = `${filteredBills.length} บิล`;
-
+ const sumCashEl = document.getElementById('sum-cash-total');
+ const sumTransEl = document.getElementById('sum-transfer-total');
+ if (sumCashEl) sumCashEl.textContent = `฿${totalCashSales.toLocaleString()}`;
+ if (sumTransEl) sumTransEl.textContent = `฿${totalTransferSales.toLocaleString()}`;
+ 
  const menuStatsMap = {};
  let totalSoldQty = 0;
-
+ 
  filteredBills.forEach(bill => {
  (bill.items || []).forEach(it => {
  const key = it.name.trim();
@@ -4630,10 +4868,10 @@
  totalSoldQty += it.qty;
  });
  });
-
+ 
  const menuStatsList = Object.values(menuStatsMap).sort((a, b) => b.totalRevenue - a.totalRevenue);
  document.getElementById('sum-menu-total-qty-badge').textContent = `รวมขายได้ ${totalSoldQty.toLocaleString()} ที่`;
-
+ 
  const menuTbody = document.getElementById('summary-menu-breakdown-tbody');
  if (!menuStatsList.length) {
  menuTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">ไม่พบรายการขายเมนูอาหารในช่วงวันที่เลือก</td></tr>`;
@@ -4657,21 +4895,25 @@
  `;
  }).join('');
  }
-
+ 
  const tbody = document.getElementById('sales-history-tbody');
  if (!filteredBills.length) {
- tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">ไม่พบบิลขายในช่วงวันที่เลือก</td></tr>`;
+ tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">ไม่พบบิลขายในช่วงวันที่เลือก</td></tr>`;
  return;
  }
-
+ 
  tbody.innerHTML = filteredBills.map(b => {
  const origIdx = salesHistory.indexOf(b);
  const itemsSummary = b.items.map(i => `${escapeHTML(i.name)} (${i.qty})`).join(', ');
+ const payBadge = b.paymentMethod === 'transfer'
+ ? `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold">โอนเงิน</span>`
+ : `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">เงินสด</span>`;
  return `
  <tr>
  <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHTML(b.billNo)}</td>
  <td class="py-2.5 px-3 text-slate-500">${escapeHTML(b.date || today)} | ${escapeHTML(b.time)}</td>
  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${escapeHTML(b.source)}</span></td>
+ <td class="py-2.5 px-3 text-center">${payBadge}</td>
  <td class="py-2.5 px-3 text-slate-600 max-w-xs truncate">${itemsSummary}</td>
  <td class="py-2.5 px-3 text-right font-bold text-emerald-600">฿${b.total.toLocaleString()}</td>
  <td class="py-2.5 px-3 text-center">
@@ -4681,28 +4923,34 @@
  `;
  }).join('');
  }
-
+ 
  function renderMonthlySalesSummary() {
  const selectedMonth = document.getElementById('sum-monthly-month').value || getTodayStr().slice(0, 7);
  const today = getTodayStr();
-
+ 
  document.getElementById('sum-monthly-subtitle').textContent = `ประจำเดือน ${formatThaiMonthYear(selectedMonth)}`;
-
+ 
  const monthBills = salesHistory.filter(b => (b.date || today).startsWith(selectedMonth));
  const monthExpenses = expenseHistory.filter(e => (e.date || '').startsWith(selectedMonth));
-
+ 
  const totalMonthSales = monthBills.reduce((s, b) => s + b.total, 0);
+ const totalMonthCash = monthBills.filter(b => b.paymentMethod !== 'transfer').reduce((s, b) => s + b.total, 0);
+ const totalMonthTransfer = monthBills.filter(b => b.paymentMethod === 'transfer').reduce((s, b) => s + b.total, 0);
  const totalMonthExpenses = monthExpenses.reduce((s, e) => s + e.amount, 0);
  const totalMonthProfit = totalMonthSales - totalMonthExpenses;
-
+ 
  document.getElementById('sum-m-sales').textContent = `฿${totalMonthSales.toLocaleString()}`;
  document.getElementById('sum-m-expenses').textContent = `฿${totalMonthExpenses.toLocaleString()}`;
  document.getElementById('sum-m-profit').textContent = `฿${totalMonthProfit.toLocaleString()}`;
  document.getElementById('sum-m-bills').textContent = `${monthBills.length} บิล`;
-
+ const mCashEl = document.getElementById('sum-m-cash-total');
+ const mTransEl = document.getElementById('sum-m-transfer-total');
+ if (mCashEl) mCashEl.textContent = `฿${totalMonthCash.toLocaleString()}`;
+ if (mTransEl) mTransEl.textContent = `฿${totalMonthTransfer.toLocaleString()}`;
+ 
  const menuMap = {};
  let totalMonthMenuQty = 0;
-
+ 
  monthBills.forEach(bill => {
  (bill.items || []).forEach(it => {
  const key = it.name.trim();
@@ -4721,10 +4969,10 @@
  totalMonthMenuQty += it.qty;
  });
  });
-
+ 
  const sortedMonthMenus = Object.values(menuMap).sort((a, b) => b.totalRevenue - a.totalRevenue);
  document.getElementById('sum-m-menu-qty-badge').textContent = `รวมขายได้ ${totalMonthMenuQty.toLocaleString()} ที่`;
-
+ 
  const mMenuTbody = document.getElementById('sum-m-menu-tbody');
  if (!sortedMonthMenus.length) {
  mMenuTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">ไม่มีรายการขายเมนูอาหารในเดือน ${formatThaiMonthYear(selectedMonth)}</td></tr>`;
@@ -4748,7 +4996,7 @@
  `;
  }).join('');
  }
-
+ 
  const dailyMap = {};
  monthBills.forEach(b => {
  const d = b.date || today;
@@ -4761,7 +5009,7 @@
  if (!dailyMap[d]) dailyMap[d] = { date: d, bills: 0, sales: 0, expenses: 0 };
  dailyMap[d].expenses += e.amount;
  });
-
+ 
  const sortedDays = Object.values(dailyMap).sort((a, b) => b.date.localeCompare(a.date));
  const mDailyTbody = document.getElementById('sum-m-daily-tbody');
  if (!sortedDays.length) {
@@ -4781,7 +5029,7 @@
  }).join('');
  }
  }
-
+ 
  function viewPastBill(idx) {
  const bill = salesHistory[idx];
  if (!bill) return;
@@ -4792,7 +5040,7 @@
  `;
  document.getElementById('modal-checkout').classList.remove('hidden');
  }
-
+ 
  function applyRemoteSnapshotToState(d) {
  if (d === null) {
  if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 1500) return false;
@@ -4813,9 +5061,9 @@
  } catch (e) {}
  return true;
  }
-
+ 
  if (!d || typeof d !== 'object') return false;
-
+ 
  const remoteResetAt = Number(d.resetAt || 0);
  const isNewRemoteReset = remoteResetAt > 0 && remoteResetAt > _lastAppliedResetTs;
  if (isNewRemoteReset) {
@@ -4840,14 +5088,14 @@
  } catch (e) {}
  return true;
  }
-
+ 
  if (d.senderId && d.senderId === _deviceClientId && (Date.now() - _lastLocalWriteTs) < 1200) {
  return false;
  }
  if (_hasPendingCloudSync && (Date.now() - _lastLocalWriteTs) < 1200) {
  return false;
  }
-
+ 
  const savedResetTs = parseInt(localStorage.getItem('pos_last_reset_ts_v10') || '0', 10);
  const localResetTs = Math.max(_lastResetTs, savedResetTs);
  const remoteUpdatedAt = Number(d.updatedAt || 0);
@@ -4856,13 +5104,13 @@
  (!d.Tables || (Array.isArray(d.Tables) && d.Tables.length === 0)) &&
  (!d.Sales || (Array.isArray(d.Sales) && d.Sales.length === 0)) &&
  (!d.Expenses || (Array.isArray(d.Expenses) && d.Expenses.length === 0));
-
+ 
  if (remoteIsClearedSnapshot && localResetTs > 0 && remoteUpdatedAt > 0 && remoteUpdatedAt < localResetTs) {
  return false;
  }
-
+ 
  let changed = false;
-
+ 
  if (d.Menu && typeof d.Menu === 'object' && !Array.isArray(d.Menu)) {
  if (Array.isArray(d.Menu.menus)) {
  menus = d.Menu.menus;
@@ -4877,6 +5125,9 @@
  }
  if (d.Menu.settings && typeof d.Menu.settings === 'object') {
  settings = Object.assign({}, DEFAULT_SETTINGS, d.Menu.settings);
+ if (d.Menu.settings.logoImg && !Object.prototype.hasOwnProperty.call(d.Menu.settings, 'billLogoImg')) {
+ settings.billLogoImg = d.Menu.settings.logoImg;
+ }
  if (!settings.printerIp) settings.printerIp = '172.20.10.3';
  changed = true;
  }
@@ -4884,13 +5135,13 @@
  menus = [];
  changed = true;
  }
-
+ 
  if (Array.isArray(d.Tables)) {
  const incomingTables = normalizeTablesArray(d.Tables);
  const savedTableWriteTs = parseInt(localStorage.getItem('pos_tables_write_ts_v10') || '0', 10);
  const recentLocalTableWrite = (Date.now() - Math.max(_lastLocalWriteTs, savedTableWriteTs)) < 5000;
  const remoteIsOlder = remoteUpdatedAt > 0 && savedTableWriteTs > 0 && remoteUpdatedAt < savedTableWriteTs;
-
+ 
  if (recentLocalTableWrite && incomingTables.length < tables.length) {
  // Keep newly added local tables until local write finishes syncing
  } else if (remoteIsOlder && incomingTables.length === 0 && tables.length > 0) {
@@ -4903,7 +5154,7 @@
  tables = [];
  changed = true;
  }
-
+ 
  if (Array.isArray(d.Sales)) {
  salesHistory = d.Sales.map(b => ({ ...b, date: b.date || getTodayStr() }));
  changed = true;
@@ -4911,7 +5162,7 @@
  salesHistory = [];
  changed = true;
  }
-
+ 
  if (Array.isArray(d.Expenses)) {
  expenseHistory = d.Expenses;
  changed = true;
@@ -4919,7 +5170,7 @@
  expenseHistory = [];
  changed = true;
  }
-
+ 
  if (Array.isArray(d.QuickExpenses) || (d.QuickExpenses && typeof d.QuickExpenses === 'object')) {
  const rawPresets = Array.isArray(d.QuickExpenses) ? d.QuickExpenses : Object.values(d.QuickExpenses);
  const cleanPresets = rawPresets.filter(p => p && typeof p === 'object' && p.name && String(p.name).trim());
@@ -4935,14 +5186,14 @@
  expensePresets = [];
  changed = true;
  }
-
+ 
  if (remoteIsClearedSnapshot && changed) {
  posCart = [];
  posCashStr = '';
  currentTableId = null;
  tableCashStr = '';
  }
-
+ 
  if (changed) {
  try {
  localStorage.setItem('pos_menus_v10', JSON.stringify(menus));
@@ -4956,11 +5207,11 @@
  }
  return changed;
  }
-
-
+ 
+ 
  let activeManageBillsStartDate = null;
  let activeManageBillsEndDate = null;
-
+ 
  function initManageBillsDatesIfEmpty() {
  const startEl = document.getElementById('manage-bills-date-start');
  const endEl = document.getElementById('manage-bills-date-end');
@@ -4970,7 +5221,7 @@
  if (startEl && !startEl.value) startEl.value = activeManageBillsStartDate || '';
  if (endEl && !endEl.value) endEl.value = activeManageBillsEndDate || '';
  }
-
+ 
  function applyManageBillsFilter() {
  const startEl = document.getElementById('manage-bills-date-start');
  const endEl = document.getElementById('manage-bills-date-end');
@@ -4986,7 +5237,7 @@
  }
  renderManageBillsTable();
  }
-
+ 
  function showAllManageBills() {
  activeManageBillsStartDate = '';
  activeManageBillsEndDate = '';
@@ -4996,19 +5247,19 @@
  if (endEl) endEl.value = '';
  renderManageBillsTable();
  }
-
+ 
  function renderManageBillsTable() {
  const tbody = document.getElementById('manage-bills-tbody');
  if (!tbody) return;
  initManageBillsDatesIfEmpty();
-
+ 
  const typeFilter = document.getElementById('manage-bills-type-filter')?.value || 'all';
  const startDate = activeManageBillsStartDate || '';
  const endDate = activeManageBillsEndDate || '';
  const today = getTodayStr();
-
+ 
  const combined = [];
-
+ 
  if (typeFilter === 'all' || typeFilter === 'sale') {
  salesHistory.forEach((b, origIdx) => {
  const bDate = b.date || today;
@@ -5023,13 +5274,14 @@
  date: bDate,
  time: b.time || '',
  source: b.source || 'หน้าร้าน POS',
+ paymentMethod: b.paymentMethod || 'cash',
  detail: itemsDesc,
  amount: Number(b.total || 0),
  origIdx
  });
  });
  }
-
+ 
  if (typeFilter === 'all' || typeFilter === 'expense') {
  expenseHistory.forEach((e) => {
  const eDate = e.date || today;
@@ -5047,28 +5299,28 @@
  });
  });
  }
-
+ 
  combined.sort((a, b) => {
  const cmpDate = String(b.date || '').localeCompare(String(a.date || ''));
  if (cmpDate !== 0) return cmpDate;
  return String(b.time || '').localeCompare(String(a.time || ''));
  });
-
+ 
  const saleSum = combined.filter(x => x.kind === 'sale').reduce((s, x) => s + x.amount, 0);
  const expSum = combined.filter(x => x.kind === 'expense').reduce((s, x) => s + x.amount, 0);
-
+ 
  const saleBadge = document.getElementById('manage-bills-sale-total');
  const expBadge = document.getElementById('manage-bills-expense-total');
  const countBadge = document.getElementById('manage-bills-count-badge');
  if (saleBadge) saleBadge.textContent = `บิลขาย: ฿${saleSum.toLocaleString()}`;
  if (expBadge) expBadge.textContent = `รายจ่าย: ฿${expSum.toLocaleString()}`;
  if (countBadge) countBadge.textContent = `${combined.length} รายการ`;
-
+ 
  if (!combined.length) {
  tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">ไม่พบรายการบิลขายหรือรายจ่ายในช่วงวันที่เลือก</td></tr>`;
  return;
  }
-
+ 
  tbody.innerHTML = combined.map(row => {
  if (row.kind === 'sale') {
  return `
@@ -5079,7 +5331,12 @@
  <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHTML(row.code)}</td>
  <td class="py-2.5 px-3 text-slate-500 text-xs">${escapeHTML(row.date)} | ${escapeHTML(row.time)}</td>
  <td class="py-2.5 px-3 text-slate-700">
- <div class="font-semibold text-xs text-slate-500">${escapeHTML(row.source)}</div>
+ <div class="font-semibold text-xs text-slate-500 flex items-center gap-1.5">
+ <span>${escapeHTML(row.source)}</span>
+ ${row.paymentMethod === 'transfer'
+ ? '<span class="px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold">โอนเงิน</span>'
+ : '<span class="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">เงินสด</span>'}
+ </div>
  <div class="text-xs text-slate-800">${row.detail}</div>
  </td>
  <td class="py-2.5 px-3 text-right font-bold text-emerald-600">+฿${row.amount.toLocaleString()}</td>
@@ -5111,13 +5368,13 @@
  `;
  }).join('');
  }
-
+ 
  function rerenderAllActiveViewsQuietly() {
  const checkoutModal = document.getElementById('modal-checkout');
  const isCheckoutOpen = checkoutModal && !checkoutModal.classList.contains('hidden');
  const posCashFocused = parseInt(posCashStr || '0', 10) > 0;
  const tableCashFocused = parseInt(tableCashStr || '0', 10) > 0;
-
+ 
  refreshCategorySelects();
  applyHeaderBranding();
  updateHeaderMenuCount();
@@ -5147,7 +5404,7 @@
  renderMonthlySalesSummary();
  updateCloudSyncBadge('synced');
  }
-
+ 
  async function pullCloudStateWithTimeout(timeoutMs = 3500) {
  const baseUrl = getNormalizedFirebaseUrl();
  if (!baseUrl) {
@@ -5172,7 +5429,7 @@
  }
  } catch (err) {}
  }
-
+ 
  function startRealtimeStreamListener() {
  const baseUrl = getNormalizedFirebaseUrl();
  if (!baseUrl || typeof EventSource === 'undefined') return;
@@ -5183,7 +5440,7 @@
  }
  const es = new EventSource(`${baseUrl}/aimjang_pos.json`);
  _rtStreamSource = es;
-
+ 
  const handleEvent = (evt) => {
  try {
  const parsed = JSON.parse(evt.data || '{}');
@@ -5197,7 +5454,7 @@
  }
  } catch (e) {}
  };
-
+ 
  es.addEventListener('put', handleEvent);
  es.addEventListener('patch', handleEvent);
  es.onerror = () => {
@@ -5205,24 +5462,24 @@
  };
  } catch (e) {}
  }
-
+ 
  window.addEventListener('DOMContentLoaded', async () => {
  const today = getTodayStr();
  activeExpenseStartDate = today;
  activeExpenseEndDate = today;
  document.getElementById('expense-filter-start').value = today;
  document.getElementById('expense-filter-end').value = today;
-
+ 
  activeSummaryStartDate = today;
  activeSummaryEndDate = today;
  document.getElementById('sum-filter-start').value = today;
  document.getElementById('sum-filter-end').value = today;
-
+ 
  tables = normalizeTablesArray(tables);
  await pullCloudStateWithTimeout(3500);
  tables = normalizeTablesArray(tables);
  startRealtimeStreamListener();
-
+ 
  refreshCategorySelects();
  applyHeaderBranding();
  updateHeaderMenuCount();
@@ -5245,7 +5502,7 @@
  } catch (e) {}
  switchMainTab(savedTab);
  });
-
+ 
  document.addEventListener('visibilitychange', () => {
  if (document.hidden) {
  if (_hasPendingCloudSync) {
@@ -5255,7 +5512,7 @@
  pullCloudStateIfAvailable();
  }
  });
-
+ 
  window.addEventListener('pagehide', () => {
  if (_hasPendingCloudSync) {
  flushCloudStateNow();
