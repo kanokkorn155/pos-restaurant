@@ -1409,7 +1409,7 @@
  
  <script>
  const PIN_CODE = '6346';
- const APP_BUILD_VERSION = '20261216_22';
+ const APP_BUILD_VERSION = '20261230_23';
  
  (function enforceLatestBuildVersion() {
  try {
@@ -2831,9 +2831,20 @@
  }
  
  function generateNextBillNo() {
- const maxNum = salesHistory.reduce((max, b) => {
- const num = parseInt(String(b.billNo || '').replace(/\D/g, ''), 10);
- return !isNaN(num) && num > max ? num : max;
+ const now = new Date();
+ const yyyy = String(now.getFullYear());
+ const mm = String(now.getMonth() + 1).padStart(2, '0');
+ const prefix = `INV-${yyyy}${mm}`;
+ const maxSeq = (Array.isArray(salesHistory) ? salesHistory : []).reduce((max, b) => {
+ const billNo = String((b && b.billNo) || '').trim();
+ const match = billNo.match(/^INV-(\d{6})(\d+)$/);
+ if (match && match[1] === `${yyyy}${mm}`) {
+ const seq = parseInt(match[2], 10);
+ if (!isNaN(seq) && seq > max) return seq;
+ }
+ return max;
+ }, 0);
+ return prefix + String(maxSeq + 1).padStart(4, '0');
  }, 0);
  return 'INV-' + String(maxNum + 1).padStart(3, '0');
  }
