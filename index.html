@@ -1385,7 +1385,7 @@
  
  <script>
  const PIN_CODE = '6346';
- const APP_BUILD_VERSION = '20261230_28';
+ const APP_BUILD_VERSION = '20261230_29';
  
  (function enforceLatestBuildVersion() {
  try {
@@ -2757,7 +2757,7 @@
  <span>เลขที่: ${escapeHTML(billObj.billNo)}</span>
  <span>${escapeHTML(billObj.source)}</span>
  </div>
- <div class="flex justify-between text-[11px] text-slate-500 mb-2">
+ <div class="flex justify-between text-[11px] text-slate-500 pb-2 mb-2 border-b border-dashed border-slate-300">
  <span>วันที่: ${escapeHTML(billObj.date || getTodayStr())}</span>
  <span>เวลา: ${escapeHTML(billObj.time || '')}</span>
  </div>
@@ -3597,9 +3597,9 @@
  ctx.fillText(`วันที่: ${billObj.date || getTodayStr()}`, padX, cy);
  ctx.textAlign = 'right';
  ctx.fillText(`เวลา: ${billObj.time || ''}`, width - padX, cy);
- cy += 34;
- 
+ cy += 28;
  drawDashed(cy);
+ cy += 12;
  cy += 12;
  
  // Item rows
